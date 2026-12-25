@@ -4,7 +4,7 @@ Game poori tarah static hai. Server par repo `/opt/projects/stack-city` mein clo
 
 ## Server par kya chahiye
 
-- Node 22.12+ ya 24+ (npm ke saath), git, curl, `flock` (util-linux) aur Caddy 2.
+- [nvm](https://github.com/nvm-sh/nvm) (`$NVM_DIR`, default `~/.nvm`), git, curl, `flock` (util-linux) aur Caddy 2. Script `.nvmrc` ka Node 24 nvm se khud install aur use karti hai. Ye sirf script ke andar hota hai. nvm ka default Node (jaise 25) nahi badalta. nvm na ho toh PATH par Node 24 hona chahiye.
 - Repo private ho toh read-only deploy key use karein. Token ya password repo, script ya remote URL mein mat daalein.
 - Caddy service user ko `/opt/projects/stack-city/dist` read karna hai. Isliye `/opt/projects` aur `/opt/projects/stack-city` par traverse (x) permission honi chahiye. Script `umask 022` se build karti hai.
 
@@ -35,7 +35,7 @@ Script ye karti hai:
 
 1. Lock leti hai, taaki do deploy saath na chalein. Checkout `main` par aur clean hona chahiye.
 2. `git fetch` aur `git pull --ff-only` karti hai. Pull mein `deploy.sh` khud badli ho toh naya version dobara chalati hai.
-3. `npm ci` aur `npm run build` chalati hai. Build `dist.next/` mein banta hai. Build fail ho ya usmein dotfile, `.env`, `SHA256SUMS`, source map, PDF ya symlink ho, toh live `dist/` ko haath nahi lagta.
+3. nvm load karke `.nvmrc` ka Node chunti hai, phir `npm ci` aur `npm run build` chalati hai. Build `dist.next/` mein banta hai. Build fail ho ya usmein dotfile, `.env`, `SHA256SUMS`, source map, PDF ya symlink ho, toh live `dist/` ko haath nahi lagta.
 4. `dist.next/` ko `dist/` se swap karti hai. coreutils 9.5+ par ye ek atomic rename hai, purane mv par teen renames. Pichla build `dist.previous/` mein rehta hai.
 5. `https://game.bhosdike.tech/` se HTML, SQL worker JS aur `.wasm` fetch karke local files se compare karti hai. Certificate verification on rehti hai. `.wasm` ka Content-Type `application/wasm` hona chahiye. Check fail ho toh pichla build apne aap wapas lag jaata hai.
 

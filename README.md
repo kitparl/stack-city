@@ -4,7 +4,7 @@ Game, 3D rendering, SQL aur booking simulation browser mein chalte hain. Progres
 
 ## Local start
 
-Project root mein Node 22.15.0 aur npm 10.9.2 use karein. Pehli baar dependencies install karein.
+Project root mein [.nvmrc](.nvmrc) wala Node 24 use karein (`nvm use`). Node 22.12+ bhi chalta hai, Node 25 `engines` mein allowed nahi hai. Pehli baar dependencies install karein.
 
 ```sh
 npm ci --ignore-scripts --no-fund --no-audit --engine-strict

@@ -164,6 +164,23 @@ if [[ -z $force && -d $LIVE && $commit == "$live" ]]; then
 fi
 log "Building $(git log -1 --format='%h %s')"
 
+# Use the Node major from .nvmrc through nvm, only inside this script. nvm's default alias
+# (the server's global Node) is left alone. Without nvm, node on PATH must already match.
+want=$(tr -d '[:space:]' <.nvmrc)
+export NVM_DIR=${NVM_DIR:-$HOME/.nvm}
+if [[ -s $NVM_DIR/nvm.sh ]]; then
+    set +eu # nvm.sh is not written for errexit or nounset
+    # shellcheck disable=SC1091
+    . "$NVM_DIR/nvm.sh" --no-use
+    nvm install "$want" && nvm use "$want"
+    rc=$?
+    set -eu
+    ((rc == 0)) || die "nvm could not install or use Node $want"
+fi
+node_version=$(node --version 2>/dev/null) || die "No Node found. Install nvm, or Node $want on PATH"
+[[ $node_version == "v$want".* ]] || die "Node $node_version is active, .nvmrc wants $want"
+log "Using Node $node_version, npm $(npm --version)"
+
 rm -rf -- "$NEXT"
 npm ci --ignore-scripts --include=dev --engine-strict --no-audit --no-fund
 npm run build -- --outDir "$NEXT" --emptyOutDir
