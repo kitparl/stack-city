@@ -1,6 +1,6 @@
 # Delivery roadmap · Decide one step at a time
 
-**R1 · Phase 4 ka local candidate taiyaar hai.** [Tests](TEST_REPORT.md), [measurements](PERFORMANCE.md) aur [runbook](DEPLOY_VPS.md) dekhein. Deployment aur Phase 5 alag approval par hain.
+**R1 · Phase 4 ka local candidate taiyaar hai.** [Tests](TEST_REPORT.md), [measurements](PERFORMANCE.md) aur [deployment guide](DEPLOYMENT.md) dekhein. Deployment aur Phase 5 alag approval par hain.
 
 **Historical Step 2 scope.** The review package is [research](RESEARCH.md), [game design](GAME_DESIGN.md), [architecture](ARCHITECTURE.md), this roadmap, the [task board](TASK_BOARD.md) and [lead checkpoint](HANDOFF.md). Worker implementation requires a separate Step 3 assignment.
 
@@ -47,7 +47,7 @@ The executable boundary stays at [v1](API_CONTRACT.md). The existing branches sh
 |---|---|
 | 2 · Step 5, complete TR-01 | Original stadium, trace camera, list fallback, saves, notebook and comparison use the integrated engine. Mid-run language change and refresh preserve work. Demonstrate normal and changed mix in both views. Stop at local preview. |
 | 3 · Connected campaign | Real restricted local SQLite, prerequisite detour, three transfer datasets, five booking schedules, final changed-fixture report, weakest-skill replay, both extension proofs and a tested AUTHORING.md template. No cosmetic-only unlocks posing as lessons. |
-| 4 · Release preparation | README, TEST_REPORT, asset licenses, measured build and device results, release manifest, public-only archive, tested local configuration and DEPLOY_VPS runbook with rollback. Verify no private artifacts or third-party runtime calls. Stop before any real host action. |
+| 4 · Release preparation | README, TEST_REPORT, asset licenses, measured build and device results, release manifest, public-only archive, tested local configuration and a deployment guide with rollback (now the server-side git deploy in DEPLOYMENT.md). Verify no private artifacts or third-party runtime calls. Stop before any real host action. |
 
 ### Verification matrix for later implementation
 

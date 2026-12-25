@@ -63,10 +63,10 @@ Project root se [README](../README.md) ka setup aur ye commands chalayein.
 npm audit --registry=https://registry.npmjs.org/
 npm audit --omit=dev --registry=https://registry.npmjs.org/
 npm test -- tests/release/recovery.test.ts tests/shared/save.test.ts tests/campaign/progress.test.ts
-npm run release
+npm run check
 ```
 
-[Runbook ka local section](DEPLOY_VPS.md) follow karke preview aur delivery checks chalayein. QA packages pehle se available hon toh unka NODE_PATH use karein. Fresh setup ke liye doosre terminal mein temporary directory use kar sakte hain.
+Phir `sh tools/preview.sh` se local Caddy preview chalayein ([deployment guide](DEPLOYMENT.md)). Purana archive aur delivery checker hata diya gaya hai. QA packages pehle se available hon toh unka NODE_PATH use karein. Fresh setup ke liye doosre terminal mein temporary directory use kar sakte hain.
 
 ```sh
 QA="$(mktemp -d)"

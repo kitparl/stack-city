@@ -18,7 +18,7 @@ Only the lead edits this table. Worker progress arrives at integration. It is no
 
 ## R1 verification
 
-- Run `npm run release` with the locked dependencies in the npm cache. See the [test report](TEST_REPORT.md), [performance measurements](PERFORMANCE.md) and [local rehearsal and recovery guide](DEPLOY_VPS.md).
+- Run `npm run check`. See the [test report](TEST_REPORT.md), [performance measurements](PERFORMANCE.md) and [deployment guide](DEPLOYMENT.md). The release archive flow was replaced by the server-side `scripts/deploy.sh`.
 - Public hosting remains unverified. Test on physical hardware and review the open performance items before considering rollout. No authorization to deploy.
 
 ## Q1 verification

@@ -8,6 +8,7 @@
 .DS_Store
 node_modules/
 dist/
+/dist.*/
 coverage/
 .vite/
 *.tsbuildinfo
@@ -20,7 +21,6 @@ coverage/
 *.pfx
 .npmrc
 
-# Local release packages and verification evidence
+# Old local release packages and verification evidence
 /releases/
 /reports/
-/tools/__pycache__/

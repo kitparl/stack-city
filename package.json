@@ -17,8 +17,6 @@
     "test:engine": "vitest run tests/engine",
     "test:ui": "vitest run tests/ui",
     "build": "vite build",
-    "test:release": "python3 -B -m unittest tools.test_release",
-    "release": "npm run check && npm run test:release && python3 -B tools/release.py",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

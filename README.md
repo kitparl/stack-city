@@ -4,7 +4,7 @@ Game, 3D rendering, SQL aur booking simulation browser mein chalte hain. Progres
 
 ## Local start
 
-Project root mein Node 22.15.0, npm 10.9.2 aur Python 3.9+ use karein. Pehli baar dependencies install karein.
+Project root mein Node 22.15.0 aur npm 10.9.2 use karein. Pehli baar dependencies install karein.
 
 ```sh
 npm ci --ignore-scripts --no-fund --no-audit --engine-strict
@@ -22,19 +22,12 @@ Upar English ya Hinglish select karein. Language badalne par current step aur SQ
 3. TR-03 mein dono writes step karein. Atomic claim aur retries ka result save karne ka tareeka select karein. Paanch situations aur alag challenge run karein. Report mein teen sawaalon ke baad combined test chalayein.
 4. Notebook se JSON export karein. Import se pehle preview dekhein. Ek waqt par ek tab mein edit karein. Storage warning par progress export karke doosre tab aur disk copy ko check karein.
 
-## Release banana
+## Deploy
 
-```sh
-npm audit
-npm audit --omit=dev
-npm run release
-```
+Server par repo `/opt/projects/stack-city` mein clone hota hai. Wahin `/opt/projects/stack-city/scripts/deploy.sh` chalayein. Ye `main` pull karke build karta hai aur `dist/` swap karta hai. Caddy usi folder ko serve karta hai. `--rollback` pichla build wapas lagata hai. Pehli baar ka setup [deployment guide](docs/DEPLOYMENT.md) mein hai.
 
-Release command lint, formatting, types, Vitest, Vite, packaging tests aur ek alag offline build chalati hai. Iske liye pehle isi machine par npm cache populate hona chahiye. Tests ke build se bytes match hone par hi `releases/` mein versioned archive, uska SHA-256 aur per-file manifest bante hain. Naye chunk ke liye allowlist ki review zaroori hai. Sirf reviewed archive distribute karein. Repository, local inputs aur reports private rakhein.
+Push se pehle locally `npm run check` chalayein.
 
-- [Local rehearsal aur VPS guide](docs/DEPLOY_VPS.md)
 - [Test report](docs/TEST_REPORT.md) aur [performance report](docs/PERFORMANCE.md)
 - [Assets aur licenses](docs/ASSET_LICENSES.md)
 - [Content aur adapter guide](docs/AUTHORING.md)
-
-Phase 4 local readiness tak hai. Real host par kaam ke liye owner ki alag approval chahiye.
