@@ -1,6 +1,6 @@
 # Stack City · Lead checkpoint
 
-**V1 · Phase 2 complete and verified locally on main, not committed (Claude Code lead).** See the last entry and [task board](TASK_BOARD.md). Earlier assignments are historical. C1 needs a new owner assignment. No deployment.
+**V1 · Phase 2 complete, verified and committed on main at 9ef7225 (Claude Code lead).** See the last entry and [task board](TASK_BOARD.md). Earlier assignments are historical. C1 needs a new owner assignment. No deployment.
 
 ## Original kit state · superseded
 
@@ -141,7 +141,7 @@ This checkpoint travels in the one authorized baseline commit. Final operations 
 
 ### V1 result · 16:32 UTC
 
-**Phase 2 is complete in the working tree. Nothing is staged, committed, pushed or deployed. Stop here.**
+**Phase 2 is complete. The owner committed it on main at 9ef7225, and origin/main points to the same commit. Nothing is deployed. Stop here.**
 
 - Built · src/world/city3d/ and City3D.tsx (city, stadium, coast, components, packets, queue, camera, picking, quality), src/platform/save.ts, src/ui/progress.ts, placement.ts, ViewBar and Notebook. Both languages cover all new text. See [contract](API_CONTRACT.md) for the 3D boundary and save format.
 - Unchanged · src/engine, src/core, package.json and the lockfile. vite.config.ts only raises the chunk size warning to 700 kB for the lazy Three.js chunk.
@@ -164,4 +164,10 @@ This checkpoint travels in the one authorized baseline commit. Final operations 
 - Limits · No physical phone, low-end laptop or screen reader was tested. Phone figures are desktop emulation. Chromium playback was only seen at 30 fps because the laptop battery was low and even a blank page was capped, so its 60 fps playback is not measured. No learner has tried the mission. The server only sends static files, about 1.1 MB on disk, and the VPS was not contacted.
 - Not built · sound, a comparison ghost and a city-wide mission map. They were outside the assigned list.
 - Deviation · localStorage instead of the planned IndexedDB. The reason is in the contract.
-- Safe resume · Run git status, then npm run check, then npm run dev. Review and commit only when the owner asks. New files are listed by git status as untracked and exist nowhere else.
+- Safe resume · Run git status, then npm run check, then npm run dev. Phase 2 is commit 9ef7225. Commit only when the owner asks.
+
+## C1 · Phase 3 · Principal Game Systems Engineer · Codex lead · main · 25 December 2026
+
+- 16:36 UTC · Owner assigned Phase 3 only. Application, campaign content, dependencies, shared tests and docs. Stop after local verification. No staging, commits, Phase 4, push or deployment.
+- Base 9ef7225. Verified root, worktrees, status -uall, log, both diffs and lsof. Staged V1 progress corrections in this note and TASK_BOARD belong to the owner. Preserve index and content. Existing Vite listener on 5173. No competing writer observed. Read master and startup instructions earlier in this checkout and verified unchanged since aa0fe51. Reviewed V1 progress, contract, saves and campaign design.
+- Next verify baseline, review SQLite package and exercise engine-enforced parser, permissions and resource limits. Then implement booking schedules, registry, UI, transfer, debrief, persistence and extension tests.

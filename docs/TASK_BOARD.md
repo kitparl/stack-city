@@ -2,7 +2,7 @@
 
 Only the lead edits this table. Worker progress arrives at integration. It is not synchronized live.
 
-**Owner scope · V1 only, 25 December 2026.** Phase 2 on main. Stop after Phase 2. No commit, push or deployment. Both worker branches and worktrees remain intact.
+**Owner scope · V1 only, 25 December 2026.** Phase 2 on main. Stop after Phase 2. The owner committed and pushed it at 9ef7225. No deployment. Both worker branches and worktrees remain intact.
 
 | Assignment | Owner | Depends on | Actual status | Exit check |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Only the lead edits this table. Worker progress arrives at integration. It is no
 | E1 · Queue simulation | Engine | S0 | [Complete](ENGINE_PROGRESS.md) at 557032c | Seven queue cases, invalid routing and deterministic replay |
 | U1 · Controls | UI | S0 | [Complete](UI_PROGRESS.md) at 6d596cd | Keyboard-operable flow against shared fixtures, both languages |
 | I1 · Integration | Lead | E1 + U1 | Verified locally on main | Controls drive real engine and tests pass |
-| V1 · Stadium | Lead · Claude Code | I1 | Verified locally on main, awaiting owner review and commit | 3D and accessible views share one engine |
+| V1 · Stadium | Lead · Claude Code | I1 | Verified and committed on main at 9ef7225 | 3D and accessible views share one engine |
 | C1 · Campaign and extension proof | Lead assigns | V1 and owner scope | Unstarted | Four SQL datasets, five schedules, debrief and two extension paths |
 | R1 · Release preparation | Lead | C1 and owner scope | Unstarted | Measured build, exclusion tests, local rollback and runbook only |
 
