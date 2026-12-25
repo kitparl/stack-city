@@ -34,6 +34,8 @@ export type PanelProps = {
   onward?: (locale: Locale, flush?: () => void) => ReactNode
   /** The learner asked for less motion. */
   still?: boolean
+  /** Save status and the guide, for a pack that draws its own top bar. `pause` stops playback. */
+  tools?: (locale: Locale, pause?: () => void) => ReactNode
 }
 export type Module = {
   meta: Manifest

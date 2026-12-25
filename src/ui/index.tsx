@@ -93,11 +93,13 @@ export function Workbench({
   store,
   menu,
   onward,
+  tools,
 }: WorkbenchProps & {
   samples?: readonly RunSpec[]
   store?: SaveStore
   menu?: PanelProps['menu']
   onward?: PanelProps['onward']
+  tools?: PanelProps['tools']
 }) {
   const [opening, setOpening] = useState<Opening>(() => {
     const loaded = store?.load() ?? { save: null, problem: null }
@@ -116,6 +118,7 @@ export function Workbench({
       samples={samples ?? []}
       menu={menu}
       onward={onward}
+      tools={tools}
       store={store ?? null}
       opening={opening}
       onRestart={restart}
@@ -132,12 +135,14 @@ function Desk({
   opening,
   menu,
   onward,
+  tools,
   onRestart,
 }: WorkbenchProps & {
   samples: readonly RunSpec[]
   store: SaveStore | null
   menu: PanelProps['menu'] | undefined
   onward: PanelProps['onward'] | undefined
+  tools: PanelProps['tools'] | undefined
   opening: Opening
   onRestart: (save: Save | null) => void
 }) {
@@ -399,6 +404,7 @@ function Desk({
           <h1 className={picker ? 'sr-only' : undefined}>{t.title}</h1>
           {picker}
           <div className="top-actions">
+            {tools?.(locale, () => dispatch({ type: 'pause' }))}
             <button
               type="button"
               ref={briefingButton}

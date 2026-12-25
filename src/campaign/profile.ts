@@ -1,4 +1,10 @@
-import { createSaveStore, makeSave, type Save, type SaveStore } from '../platform/save'
+import {
+  createSaveStore,
+  makeSave,
+  type Save,
+  type SaveStatus,
+  type SaveStore,
+} from '../platform/save'
 import { reportSchema } from './Report'
 import { type Registry, validateSave } from './registry'
 
@@ -28,14 +34,33 @@ export function campaignStore(registry: Registry, base = createSaveStore()): Sav
     }
   }
   let backup: Save | null | undefined
+  const listeners = new Set<() => void>()
+  let status: SaveStatus = problem
+    ? { state: 'off', at: null }
+    : { state: current ? 'saved' : 'idle', at: current?.savedAt ?? null }
+  const report = (ok: boolean, at: string | null) => {
+    const next: SaveStatus = ok ? { state: at ? 'saved' : 'idle', at } : { state: 'off', at: null }
+    if (next.state === status.state && next.at === status.at) return
+    status = next
+    for (const listener of listeners) listener()
+  }
   return {
     validate,
+    status: () => status,
+    watch(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
     load: () => ({ save: current, problem }),
     write(save) {
       current = save
-      if (problem === 'damaged' || problem === 'newer') return false
+      if (problem === 'damaged' || problem === 'newer') {
+        report(false, null)
+        return false
+      }
       const ok = JSON.stringify(save).length <= 500000 && base.write(save)
       problem = ok ? null : 'blocked'
+      report(ok, save.savedAt)
       return ok
     },
     previous() {
@@ -60,6 +85,7 @@ export function campaignStore(registry: Registry, base = createSaveStore()): Sav
       backup = undefined
       current = next
       problem = null
+      report(true, next.savedAt)
       return true
     },
     reset() {
@@ -67,6 +93,7 @@ export function campaignStore(registry: Registry, base = createSaveStore()): Sav
       backup = undefined
       current = null
       problem = null
+      report(true, null)
       return true
     },
   }

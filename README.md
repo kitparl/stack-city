@@ -15,12 +15,12 @@ npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 
 ## Kaise khelein
 
-Upar English ya Hinglish select karein. Language badalne par current step aur SQL draft rehte hain. Keyboard se Tab aur Shift+Tab se move karein, Enter se select karein aur Escape se placement band karein.
+Pehli baar site kholne par **How to play** guide khud khulta hai. Baad mein top bar ke **How to play** button se kabhi bhi kholein. Upar English ya Hinglish select karein. Language badalne par current step aur SQL draft rehte hain. Keyboard se Tab aur Shift+Tab se move karein, Enter se select karein aur Escape se placement band karein.
 
 1. TR-01 mein line ko step ya play karein. Cache lagakar Run test karein aur mix badal kar phir dekhein. Database capacity badhane se pehle budget check karein. Timeline se pehla jam dobara dekhein.
 2. TR-02 mein tickets aur notifications ka schema kholein. Confirmed tickets ki ID aur seat nikaalein jinki sent notification nahi hai. Ctrl+Enter ya Run query se check karein. Seat select karke result samjhein, phir naya challenge karein.
 3. TR-03 mein dono writes step karein. Atomic claim aur retries ka result save karne ka tareeka select karein. Paanch situations aur alag challenge run karein. Report mein teen sawaalon ke baad combined test chalayein.
-4. Notebook se JSON export karein. Import se pehle preview dekhein. Ek waqt par ek tab mein edit karein. Storage warning par progress export karke doosre tab aur disk copy ko check karein.
+4. Progress har badlav ke baad isi browser mein khud save hoti hai. Top bar ka **Saved on this device** badge yahi dikhata hai, click karne par save file download ka option milta hai. Notebook se JSON export karein. Import se pehle preview dekhein. Ek waqt par ek tab mein edit karein. Storage warning par progress export karke doosre tab aur disk copy ko check karein.
 
 ## Deploy
 

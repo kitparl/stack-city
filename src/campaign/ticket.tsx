@@ -14,8 +14,14 @@ const queue: Adapter = {
     if (meta.version !== 1) throw Error('unsupported queue')
     return {
       embedded: true,
-      panel: ({ store, menu, onward }) => (
-        <Workbench runScenario={runScenario} store={store} menu={menu} onward={onward} />
+      panel: ({ store, menu, onward, tools }) => (
+        <Workbench
+          runScenario={runScenario}
+          store={store}
+          menu={menu}
+          onward={onward}
+          tools={tools}
+        />
       ),
       parse: (data) => recordSchema.parse(data),
       evidence: (data) => {

@@ -7,11 +7,14 @@ import {
   useRef,
   useState,
 } from 'react'
+import { type GuideSection, guide } from '../../content/ui/guide'
 import { copy } from '../../content/ui/messages'
 import { makeSave, type SaveStore } from '../platform/save'
 import type { Locale } from '../platform/locale'
+import { Guide, guideSeen, markGuideSeen } from '../ui/components/Guide'
 import { LanguageSwitch } from '../ui/components/LanguageSwitch'
 import { DataFile } from '../ui/components/Notebook'
+import { SaveBadge } from '../ui/components/SaveBadge'
 import { blank } from './profile'
 import type { Registry } from './registry'
 import { Report } from './Report'
@@ -46,6 +49,58 @@ export function Campaign({ registry, store }: { registry: Registry; store: SaveS
   const t = (en: string, hi: string) => (locale === 'en' ? en : hi)
   const mod = registry.get(active)
   const [generation, reload] = useState(0)
+  // A first visit has no progress and has never closed the guide.
+  const [help, setHelp] = useState<{ section: GuideSection; locale: Locale } | null>(() =>
+    guideSeen() || store.load().save ? null : { section: 'about', locale },
+  )
+  const helpOpener = useRef<HTMLElement | null>(null)
+  const openHelp = (section: GuideSection, lang: Locale) => {
+    helpOpener.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setHelp({ section, locale: lang })
+  }
+  const closeHelp = () => {
+    markGuideSeen()
+    setHelp(null)
+  }
+  // Focus returns once the page behind stops being inert.
+  const helpWasOpen = useRef(help !== null)
+  useEffect(() => {
+    if (helpWasOpen.current && !help) {
+      const back = helpOpener.current
+      const target = back?.isConnected
+        ? back
+        : document.querySelector<HTMLElement>('[role="dialog"] button, h1[tabindex]')
+      target?.focus()
+      helpOpener.current = null
+    }
+    helpWasOpen.current = help !== null
+  }, [help])
+  const tools = (lang: Locale, pause?: () => void) => (
+    <>
+      <SaveBadge
+        store={store}
+        locale={lang}
+        onOpen={() => {
+          pause?.()
+          openHelp('save', lang)
+        }}
+      />
+      <button
+        type="button"
+        className="guide-open"
+        onClick={() => {
+          pause?.()
+          openHelp('about', lang)
+        }}
+      >
+        {guide[lang].open}
+      </button>
+    </>
+  )
+  const helpDialog = help && (
+    <Guide store={store} locale={help.locale} section={help.section} onClose={closeHelp} />
+  )
   const refresh = useCallback(() => {
     const next = store.load()
     setSave(next.save ?? blank())
@@ -124,6 +179,7 @@ export function Campaign({ registry, store }: { registry: Registry; store: SaveS
       menu={menu}
       onward={onward}
       still={save.preferences.still}
+      tools={tools}
       record={save.packs[active]}
       update={(value) => {
         const live = store.load().save ?? save
@@ -131,7 +187,15 @@ export function Campaign({ registry, store }: { registry: Registry; store: SaveS
       }}
     />
   )
-  if (mod?.embedded) return panel
+  if (mod?.embedded)
+    return (
+      <>
+        <div className="guide-behind" inert={help !== null}>
+          {panel}
+        </div>
+        {helpDialog}
+      </>
+    )
   const replace = (ok: boolean) => {
     if (ok) {
       refresh()
@@ -139,96 +203,101 @@ export function Campaign({ registry, store }: { registry: Registry; store: SaveS
     } else setIssue('blocked')
   }
   return (
-    <div
-      className="sc campaign"
-      lang={locale}
-      data-motion={save.preferences.still ? 'reduced' : 'full'}
-    >
-      <header className="topbar">
-        <p className="brand">
-          <span className="mark" />
-          Stack City
-        </p>
-        {menu(locale)}
-        <div className="top-actions">
-          <button
-            type="button"
-            className="toggle"
-            aria-pressed={save.preferences.still}
-            onClick={() =>
-              write(save.packs, { ...save.preferences, still: !save.preferences.still })
-            }
-          >
-            {copy[locale].top.motion}
-          </button>
-          <LanguageSwitch
-            locale={locale}
-            label={copy[locale].top.language}
-            onChange={(l) => write(save.packs, { ...save.preferences, locale: l })}
-          />
-        </div>
-      </header>
-      <div className="camp-body">
-        <div className="chapter-title">
-          <div>
-            <p className="eyebrow">Ticket Rush · {mod?.meta.id ?? 'Stack City'}</p>
-            <h1 ref={heading} tabIndex={-1}>
-              {mod?.meta.title[locale] ??
-                (active === 'Report'
-                  ? t('Campaign debrief', 'Campaign ka nateeja')
-                  : t('Mission unavailable', 'Mission nahi mila'))}
-            </h1>
-          </div>
-        </div>
-        {issue && (
-          <p className="reason" role="alert">
-            {copy[locale].save[issue]}
+    <>
+      <div
+        className="sc campaign"
+        lang={locale}
+        data-motion={save.preferences.still ? 'reduced' : 'full'}
+        inert={help !== null}
+      >
+        <header className="topbar">
+          <p className="brand">
+            <span className="mark" />
+            Stack City
           </p>
-        )}
-        <LoadBoundary
-          key={`${active}-${generation}`}
-          message={t('Mission could not load. Retry', 'Mission load nahi hua. Dobara chalao')}
-        >
-          <Suspense
-            fallback={<p role="status">{t('Opening mission…', 'Mission khul raha hai…')}</p>}
+          {menu(locale)}
+          <div className="top-actions">
+            {tools(locale)}
+            <button
+              type="button"
+              className="toggle"
+              aria-pressed={save.preferences.still}
+              onClick={() =>
+                write(save.packs, { ...save.preferences, still: !save.preferences.still })
+              }
+            >
+              {copy[locale].top.motion}
+            </button>
+            <LanguageSwitch
+              locale={locale}
+              label={copy[locale].top.language}
+              onChange={(l) => write(save.packs, { ...save.preferences, locale: l })}
+            />
+          </div>
+        </header>
+        <div className="camp-body">
+          <div className="chapter-title">
+            <div>
+              <p className="eyebrow">Ticket Rush · {mod?.meta.id ?? 'Stack City'}</p>
+              <h1 ref={heading} tabIndex={-1}>
+                {mod?.meta.title[locale] ??
+                  (active === 'Report'
+                    ? t('Campaign debrief', 'Campaign ka nateeja')
+                    : t('Mission unavailable', 'Mission nahi mila'))}
+              </h1>
+            </div>
+          </div>
+          {issue && (
+            <p className="reason" role="alert">
+              {copy[locale].save[issue]}
+            </p>
+          )}
+          <LoadBoundary
+            key={`${active}-${generation}`}
+            message={t('Mission could not load. Retry', 'Mission load nahi hua. Dobara chalao')}
           >
-            {panel ??
-              (active === 'Report' ? (
-                <Report
-                  registry={registry}
-                  save={save}
-                  go={go}
-                  update={(v) => {
-                    const live = store.load().save ?? save
-                    write({ ...live.packs, Report: v }, live.preferences)
-                  }}
-                />
-              ) : (
-                <p>
-                  {t(
-                    'This pack is missing. Its progress stays in your file.',
-                    'Ye pack nahi mila. Progress file mein rahegi.',
-                  )}
-                </p>
-              ))}
-          </Suspense>
-        </LoadBoundary>
-        <details className="file-tools">
-          <summary>{copy[locale].notebook.data}</summary>
-          <DataFile
-            key={generation}
-            copy={copy[locale]}
-            save={{
-              working: !issue,
-              current: () => save,
-              validate: (s) => store.validate?.(s) ?? true,
-              replace: (s) => replace(store.replace(s)),
-              reset: () => replace(store.reset()),
-              previous: store.previous,
-            }}
-          />
-        </details>
+            <Suspense
+              fallback={<p role="status">{t('Opening mission…', 'Mission khul raha hai…')}</p>}
+            >
+              {panel ??
+                (active === 'Report' ? (
+                  <Report
+                    registry={registry}
+                    save={save}
+                    go={go}
+                    update={(v) => {
+                      const live = store.load().save ?? save
+                      write({ ...live.packs, Report: v }, live.preferences)
+                    }}
+                  />
+                ) : (
+                  <p>
+                    {t(
+                      'This pack is missing. Its progress stays in your file.',
+                      'Ye pack nahi mila. Progress file mein rahegi.',
+                    )}
+                  </p>
+                ))}
+            </Suspense>
+          </LoadBoundary>
+          <details className="file-tools">
+            <summary>{copy[locale].notebook.data}</summary>
+            <DataFile
+              key={generation}
+              copy={copy[locale]}
+              save={{
+                working: !issue,
+                current: () => save,
+                validate: (s) => store.validate?.(s) ?? true,
+                replace: (s) => replace(store.replace(s)),
+                reset: () => replace(store.reset()),
+                previous: store.previous,
+              }}
+            />
+          </details>
+        </div>
       </div>
-    </div>
+      {helpDialog}
+    </>
   )
 }

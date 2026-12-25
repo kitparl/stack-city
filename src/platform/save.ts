@@ -67,8 +67,14 @@ export const makeSave = (preferences: Preferences, packs: Save['packs']): Save =
   packs,
 })
 
+/** What the player sees about saving. `idle` means nothing has been saved yet. */
+export type SaveStatus = { state: 'saved' | 'idle' | 'off'; at: string | null }
+
 export type SaveStore = {
   validate?: (save: Save) => boolean
+  /** Same object until the status changes, so React can subscribe to it. */
+  status?: () => SaveStatus
+  watch?: (listener: () => void) => () => void
   load: () => { save: Save | null; problem: 'damaged' | 'newer' | 'blocked' | null }
   /** False when the browser refused. The game keeps running from memory. */
   write: (save: Save) => boolean

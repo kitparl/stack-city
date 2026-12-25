@@ -78,6 +78,15 @@ function Words({ copy, session }: { copy: Copy; session: Session }) {
   )
 }
 
+/** Saves progress as a dated JSON file in the browser's downloads. */
+export function downloadSave(save: Save) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(save)], { type: 'application/json' }))
+  link.download = `stack-city-${new Date().toISOString().slice(0, 10)}.json`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+
 export function DataFile({ copy, save }: { copy: Copy; save: SaveControls }) {
   const t = copy.notebook
   const [incoming, setIncoming] = useState<Parsed | null>(null)
@@ -86,15 +95,7 @@ export function DataFile({ copy, save }: { copy: Copy; save: SaveControls }) {
   const selection = useRef(0)
   const previous = save.previous()
 
-  const download = () => {
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(
-      new Blob([JSON.stringify(save.current())], { type: 'application/json' }),
-    )
-    link.download = `stack-city-${new Date().toISOString().slice(0, 10)}.json`
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-  }
+  const download = () => downloadSave(save.current())
   const read = async (chosen: File | undefined) => {
     if (!chosen) return
     const ticket = ++selection.current
