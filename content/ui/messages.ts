@@ -223,6 +223,8 @@ const en = {
   },
   compare: {
     heading: 'Before and after',
+    allCached: 'All reads cached',
+    liveCached: 'Only live checks cached',
     against: 'Compare against',
     measure: 'Measure',
     before: 'Before',
@@ -471,8 +473,10 @@ const hi: Copy = {
   },
   compare: {
     heading: 'Pehle aur baad',
+    allCached: 'Sab cache se',
+    liveCached: 'Sirf live checks cache se',
     against: 'Kisse compare karein',
-    measure: 'Measure',
+    measure: 'Maap',
     before: 'Pehle',
     after: 'Baad mein',
     change: 'Farak',

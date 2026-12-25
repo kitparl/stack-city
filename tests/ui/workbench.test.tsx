@@ -6,6 +6,7 @@ import { copy } from '../../content/ui/messages'
 import { mockRun } from '../../src/core/tr01/fixtures'
 import { previewMessages } from '../../src/core/tr01/messages'
 import { Workbench } from '../../src/ui'
+import { sampleDesigns } from '../../src/ui/observe'
 
 const en = copy.en
 const hi = copy['hi-Latn']
@@ -17,7 +18,7 @@ beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   host = document.body.appendChild(document.createElement('div'))
   root = createRoot(host)
-  act(() => root.render(<Workbench runScenario={mockRun} />))
+  act(() => root.render(<Workbench runScenario={mockRun} samples={sampleDesigns(mockRun)} />))
 })
 
 afterEach(() => {

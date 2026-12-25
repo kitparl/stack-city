@@ -261,22 +261,20 @@ body {
   display: grid;
   flex: 1;
   grid-template:
-    "play panel" minmax(0, 1fr)
+    "play panel" 1fr
     "tray tray" auto / minmax(0, 1fr) clamp(320px, 28vw, 420px);
-  min-height: 0;
 }
 
 .play-area {
   display: flex;
   grid-area: play;
   flex-direction: column;
-  min-height: 0;
 }
 
 .viewport {
   position: relative;
   flex: 1;
-  min-height: 300px;
+  min-height: 330px;
 }
 
 /* ---------- overlays on the district ---------- */
@@ -482,6 +480,7 @@ body {
 /* ---------- side panel ---------- */
 
 .panel {
+  contain: size;
   display: flex;
   grid-area: panel;
   flex-direction: column;
@@ -610,6 +609,12 @@ body {
   margin-bottom: 8px;
 }
 
+.request:has(select) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
 :where(.sc) .request input {
   width: 110px;
   padding: 0 10px;
@@ -617,7 +622,7 @@ body {
 }
 
 :where(.sc) .request select {
-  max-width: 62%;
+  width: 100%;
   padding: 0 8px;
 }
 
@@ -881,7 +886,7 @@ body {
   align-items: center;
   overflow: auto;
   padding: 16px clamp(12px, 6vw, 96px);
-  background: linear-gradient(90deg, rgb(11 20 38 / 0.94) 20%, rgb(11 20 38 / 0.25) 80%);
+  background: linear-gradient(90deg, rgb(11 20 38 / 0.98) 25%, rgb(11 20 38 / 0.68) 80%);
 }
 
 .briefing {
@@ -914,6 +919,10 @@ body {
 /* ---------- smaller screens and 200% zoom ---------- */
 
 @media (max-width: 900px) {
+  html {
+    scroll-padding-bottom: 80px;
+  }
+
   .app {
     height: auto;
     min-height: 100dvh;
@@ -989,6 +998,7 @@ body {
   }
 
   .panel {
+    contain: none;
     order: 3;
     border-left: 0;
     border-top: 1px solid var(--line);
@@ -1025,6 +1035,7 @@ body {
   }
 
   .node {
+    padding-inline: 6px;
     font-size: 12px;
   }
 

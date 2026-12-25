@@ -6,12 +6,13 @@
   background: #0b1426;
 }
 
-/* Cover the viewport while keeping buttons aligned with the artwork. */
+/* Limit cropping so narrow screens keep both outer nodes and short screens keep the queue. */
 .stage {
   position: absolute;
   top: 50%;
   left: 50%;
   width: max(100cqw, calc(100cqh * 12 / 7));
+  max-width: min(128cqw, 214cqh);
   aspect-ratio: 12 / 7;
   transform: translate(-50%, -50%);
 }
@@ -125,5 +126,11 @@
   from {
     opacity: 0;
     translate: 0 -14px;
+  }
+}
+
+@container (max-width: 480px) {
+  .queue-count.open {
+    translate: 28px -34px;
   }
 }

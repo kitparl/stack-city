@@ -2,27 +2,34 @@
 
 Only the lead edits this table. Worker progress arrives at integration. It is not synchronized live.
 
-**Owner scope · Step 2 only, 25 December 2026.** Reuse the existing main, sc/engine and sc/ui worktrees. E1 and U1 require a separate Step 3 assignment.
+**Owner scope · I1 only, 25 December 2026.** Local integration on main. Stop before Phase 2. Both worker branches and worktrees remain intact.
 
 | Assignment | Owner | Depends on | Actual status | Exit check |
 |---|---|---|---|---|
 | P0 · Research | Lead | Owner start | Rechecked, all private chapters still unverified | Coverage report, documents and three mission designs |
-| S0 · Shared baseline | Lead | P0 | Baseline verified, see checkout check below | Contract, fixtures, tools and isolated branches |
-| E1 · Queue simulation | Engine | S0 | Unstarted | Seven queue cases, invalid routing and deterministic replay |
-| U1 · Controls | UI | S0 | Unstarted | Keyboard-operable flow against shared fixtures, both languages |
-| I1 · Integration | Lead | E1 + U1 | Unstarted | Controls drive real engine and tests pass |
+| S0 · Shared baseline | Lead | P0 | Verified at 8a4fd96 | Contract, fixtures, tools and isolated branches |
+| E1 · Queue simulation | Engine | S0 | [Complete](ENGINE_PROGRESS.md) at 557032c | Seven queue cases, invalid routing and deterministic replay |
+| U1 · Controls | UI | S0 | [Complete](UI_PROGRESS.md) at 6d596cd | Keyboard-operable flow against shared fixtures, both languages |
+| I1 · Integration | Lead | E1 + U1 | Verified locally on main | Controls drive real engine and tests pass |
 | V1 · Stadium | Lead assigns | I1 | Unstarted | 3D and accessible views share one engine |
 | C1 · Campaign and extension proof | Lead assigns | V1 and owner scope | Unstarted | Four SQL datasets, five schedules, debrief and two extension paths |
 | R1 · Release preparation | Lead | C1 and owner scope | Unstarted | Measured build, exclusion tests, local rollback and runbook only |
 
-## Step 2 · Shared foundation update
+## Step 4 · I1 verification
+
+- E1 fast-forwarded first. U1 merged into main at d756b85. The [entry and contract](API_CONTRACT.md) now use the real simulator. The production module list excludes the fixture adapter.
+- Run `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` on main and visit [Stack City](http://127.0.0.1:5173/). Start with Asha's trace, then run the baseline, install the event cache, rerun and switch to the surge.
+- `npm run check` passed lint, formatting, strict types, all 112 tests and the production build. Engine and gameplay checks cover all seven rows. Pending at tick 100 is 600 for baseline, 0 for warm cache and 300 for warm cache under the surge. The upgraded database clears both mixes.
+- See the [lead checkpoint](HANDOFF.md) for keyboard, language, touch, replay and responsive checks. Sessions are in memory. The SVG district and inline phone tabs remain in use. V1 needs a separate assignment.
+
+## Historical Step 2 · Shared foundation update
 
 - [Contract v1](API_CONTRACT.md) covers the typed boundary, seven deterministic samples, English and Roman Hinglish, optional Three.js loader and future module paths. The preview shows static samples only.
 - Clean npm ci with lifecycle scripts disabled, npm run check and npm run test:shared passed on main. Lint, formatting, strict typecheck, 11 tests in 4 files and Vite build passed. Loopback HTML and transformed entry returned HTTP 200. WebGL2 success used a mocked probe and real Three.js constructors. Browser rendering and worker implementations remain untested.
 - Starting point was 4f840dc for all checkouts. After the reviewed local commit verify all three HEADs with git worktree list --porcelain and check each status. Preserve the lead's private library outside Git. Stop after verification.
 - Pre-stage review passed for 22 explicit project files, 151 locked dependencies, unchanged private inputs and both generated output files. See [handoff](HANDOFF.md) for the final checks and remaining limits.
 
-## Phase 0 recheck · Evidence and open decisions
+## Historical Phase 0 recheck · Evidence and open decisions
 
 | Area | Current evidence | Outstanding check |
 |---|---|---|

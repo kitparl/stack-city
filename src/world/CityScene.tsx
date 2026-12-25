@@ -1,5 +1,6 @@
 // SVG view of the scene model. Node labels are real buttons over the artwork.
 import type { Copy } from '../../content/ui/messages'
+import { RULES } from '../core/tr01/contract'
 import { Backdrop } from './Backdrop'
 import { box } from './iso'
 import { type NodeId, nodeIds, type SceneModel } from './scene-model'
@@ -193,7 +194,7 @@ function Edge({ d, tone, flowing }: { d: string; tone: string; flowing: boolean 
 function markerAt(focus: NonNullable<SceneModel['focus']>): readonly [number, number] {
   if (focus.node === 'database' && focus.state === 'waiting') return [790, 514]
   const [x, y] = labelAt[focus.node]
-  return [x - 70, y + 44]
+  return [x - 70, y + 74]
 }
 
 export function CityScene({
@@ -263,7 +264,7 @@ export function CityScene({
           {model.cache !== 'none' && (
             <Edge
               d="M520 424L652 374"
-              tone={model.cache === 'all' ? '#ff736e' : '#5bd6f5'}
+              tone={model.cache === 'all' || model.cache === 'live' ? '#ff736e' : '#5bd6f5'}
               flowing={flowing}
             />
           )}
@@ -301,7 +302,9 @@ export function CityScene({
               <circle r="17" fill="none" stroke="#f3f7fb" strokeWidth="2" />
               <circle r="9" fill="#56f0be" stroke="#04221a" strokeWidth="3" />
               <text x="24" y="6">
-                {copy.scene.asha}
+                {model.focus.requestId === RULES.ashaId
+                  ? copy.scene.asha
+                  : `#${model.focus.requestId}`}
               </text>
             </g>
           )}

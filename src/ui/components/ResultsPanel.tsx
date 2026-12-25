@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import type { Copy } from '../../../content/ui/messages'
+import type { Verdict } from '../../core/tr01/assessment'
 import type { Frame, RunResult } from '../../core/tr01/contract'
 import { num, signed } from '../format'
-import { firstDifference, frameAt, type Verdict, verdict } from '../observe'
+import { firstDifference, frameAt, verdict } from '../observe'
 import { canEdit, designKey, type Session, type SessionAction } from '../session'
 import type { Guess } from './MissionPanel'
 
 /** Every figure in these sentences comes from a recorded frame. */
 export function explain(copy: Copy, run: RunResult, result: Verdict): string[] {
   const t = copy.results
-  if (result.pass) return result.efficient ? [t.openGate] : [t.openGate, t.cheaper]
+  if (result.pass)
+    return result.efficient || run.spec.mix === 'changed' ? [t.openGate] : [t.openGate, t.cheaper]
   const lines: string[] = []
   const final = run.frames.at(-1)
   const first = frameAt(run, 1)
@@ -66,7 +68,12 @@ function Comparison({
   const comparable = before.spec.mix === run.spec.mix
   const first = firstDifference(before, run, cursor)
   const widest = Math.max(prior.pending, after.pending, 1)
-  const name = (spec: RunResult['spec']) => copy.problem.sample(spec.mix, spec.upgrades)
+  const name = (spec: RunResult['spec']) => {
+    const design = copy.problem.sample(spec.mix, spec.upgrades)
+    if (!spec.preview) return design
+    const route = spec.routes.event === 'cache' ? t.allCached : t.liveCached
+    return `${route} · ${design}`
+  }
 
   return (
     <section>

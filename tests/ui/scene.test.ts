@@ -28,7 +28,7 @@ describe('scene model', () => {
     const fixture = run('baseline')
     const scene = sceneFor(fixture.spec, fixture.frames[2] ?? null, fixture.trace[2] ?? null)
     expect(scene.queue).toEqual({ total: 600, groups: 50, remainder: 0 })
-    expect(scene.focus).toEqual({ node: 'database', state: 'waiting' })
+    expect(scene.focus).toEqual({ requestId: 12, node: 'database', state: 'waiting' })
   })
 
   it('opens the gate only for a finished passing observation', () => {

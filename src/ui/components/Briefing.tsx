@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
 import type { Copy } from '../../../content/ui/messages'
+import { RULES, type RunSpec } from '../../core/tr01/contract'
 import type { Locale } from '../../platform/locale'
 import { LanguageSwitch } from './LanguageSwitch'
 
 export function Briefing({
   copy,
+  mix,
   locale,
   reduced,
   onLocale,
@@ -13,6 +15,7 @@ export function Briefing({
   onClose,
 }: {
   copy: Copy
+  mix: RunSpec['mix']
   locale: Locale
   reduced: boolean
   onLocale: (locale: Locale) => void
@@ -39,7 +42,9 @@ export function Briefing({
             <li key={goal}>{goal}</li>
           ))}
         </ul>
-        <p className="quiet">{copy.traffic.detail(9, 3)}</p>
+        <p className="quiet">
+          {copy.traffic.detail(RULES.mixes[mix].event, RULES.mixes[mix].live)}
+        </p>
         <div className="actions">
           <button type="button" className="primary" ref={first} onClick={onTrace}>
             {copy.briefing.trace}

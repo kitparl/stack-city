@@ -1,6 +1,6 @@
 # TR-01 · Shared contract v1
 
-This baseline exposes a static fixture adapter and a minimal mount. The next two assignments share one commit. Only the lead changes this document, the package and lock, tool configuration, shared core, entry and shared tests. See [game rules](GAME_DESIGN.md) and the TR-01 section of the master brief.
+I1 connects the deterministic engine to the bilingual workbench. The static fixture adapter remains available to tests. Only the lead changes this document, the package and lock, tool configuration, shared core, entry and shared tests. See [game rules](GAME_DESIGN.md) and the TR-01 section of the master brief.
 
 ## Setup and repeatable checks
 
@@ -15,7 +15,7 @@ npm ci --ignore-scripts --no-fund --no-audit --engine-strict
 npm run check
 ~~~
 
-The two sibling checkouts already exist. Before Step 3, confirm main, sc/engine and sc/ui share the tested baseline. Start only the role the owner assigns. Do not initialize Git, switch another writer's branch, install extra packages, copy the private library or share node_modules across trees. Record a checkpoint before editing. Neither worker changes docs/HANDOFF.md or docs/TASK_BOARD.md.
+The existing sibling checkouts preserve E1 and U1 at their reviewed commits. Run the integrated game from main using `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`. Keep node_modules separate for each checkout. Never switch another writer’s branch or copy private inputs into sibling trees. Record a role checkpoint before editing. Only the lead edits docs/HANDOFF.md and docs/TASK_BOARD.md. The table records the original ownership boundaries.
 
 | Checkout and role | Owned paths | Required worker exports and checks |
 |---|---|---|
@@ -23,20 +23,21 @@ The two sibling checkouts already exist. Before Step 3, confirm main, sc/engine 
 | stack-city-engine · sc/engine · Codex E1 | src/engine/, tests/engine/, docs/ENGINE_PROGRESS.md | Named runScenario in src/engine/index.ts satisfying RunScenario. Run npm run test:engine then npm run check. |
 | stack-city-ui · sc/ui · Claude Code U1 | src/ui/, src/world/, content/ui/, tests/ui/, docs/UI_PROGRESS.md | Named Workbench in src/ui/index.tsx accepting WorkbenchProps and returning React JSX. Run npm run test:ui then npm run check. |
 
-The worker directories and notes are deliberately absent until their owners create them. Worker test commands target their future suites and will report no tests on S0. Use tests/**/*.test.ts or .test.tsx. Vitest defaults to Node. UI DOM tests start with the jsdom environment directive shown in tests/shared/mount.test.tsx. Keyboard and locale tests belong in U1. Run npm run dev for the loopback development server, using the URL Vite prints. No server needs to stay running.
+Tests use tests/**/*.test.ts or .test.tsx. Vitest defaults to Node. DOM tests use the jsdom directive in tests/shared/mount.test.tsx. The mount test exercises the real entry beyond tick 2. tests/shared/gameplay.test.tsx drives Workbench with the engine and covers all seven scenarios, locale changes, replay, stale routing and pausing.
 
 - npm run check runs lint, format:check, strict typecheck, all tests and the Vite build. npm run test:shared runs only shared tests. npm run build writes ignored dist from src/index.html.
 - Biome treats lint warnings as failures. npm run format writes configured inputs. Workers must scope formatting to their own existing paths, for example `npm run format -- src/engine tests/engine` or `npm run format -- src/ui tests/ui`. Never bulk-format another role's files.
-- src/main.tsx is lead-owned. It discovers exactly ./ui/index.tsx at build time. In S0 it mounts a fixture-only notice. In U1 the named Workbench receives mockRun through its runScenario prop. U1 must display a persistent simulated-fixture label in both languages. Only I1 injects the real runScenario after local review and removes the mock from the playable route.
-- The engine must work without React or fixture imports. E1 tests can import the fixtures as oracles. UI code must not import src/engine. If a shared change is necessary, record the smallest request in the worker note. Continue independent work and coordinate a reviewed baseline update with the lead.
+- src/main.tsx directly imports Workbench and injects runScenario from src/engine/index.ts. The engine and playable UI have no fixture dependency. The UI reads frames and trace events from the injected adapter. Fixture preview tests explicitly pass a sample catalog alongside mockRun to retain sparse playback without probing the simulator at startup.
+- src/core/tr01/assessment.ts exposes gradeFrame, Checks and Verdict. The UI and scene use the same checks as evaluate in src/engine/evaluate.ts. The engine evaluator also requires a complete engine run. Header metrics, playback and comparisons do not alter the simulation.
 
 ## Exact shared exports
 
-Use relative imports. Both worker entries use ../core/tr01/contract. Only U1 and tests may consume fixtures. E1 implementation must remain independent. From tests/engine or tests/ui use ../../src/core/tr01/contract or ../../src/core/tr01/fixtures. No default exports or path aliases.
+Use relative imports. Both worker entries use ../core/tr01/contract. Only tests may consume fixtures. E1 implementation must remain independent. From tests/engine or tests/ui use ../../src/core/tr01/contract or ../../src/core/tr01/fixtures. No default exports or path aliases.
 
 | Module | Runtime names | Type names |
 |---|---|---|
 | src/core/tr01/contract.ts | RULES, costOf, specSchema, commandSchema, traceSchema, frameSchema, runSchema | Upgrade, RunSpec, ControlCommand, TraceEvent, Frame, RunResult, RunScenario, WorkbenchProps |
+| src/core/tr01/assessment.ts | gradeFrame | Checks, Verdict |
 | src/core/tr01/fixtures.ts | fixtures, fixtureSchema, mockRun | Fixture |
 | src/core/tr01/messages.ts | previewMessages | — |
 | src/platform/locale.ts | locales, isLocale | Locale, Localized<T> |
@@ -57,15 +58,15 @@ const finalFrame = preview.frames.at(-1)
 
 ### Localization and rendering
 
-- Validate unknown input with isLocale. The IDs are `en` and `hi-Latn` (Roman Hinglish). Localized<T> requires matching catalog shapes. Use `previewMessages[locale].notice(fixtures.length)` for a count-aware notice. Other keys match fixture.unavailable and the four design errors below.
-- The mount shows both languages until U1 supplies Workbench. U1 owns its own labels under content/ui and the future switch. Reformat the same observations on language changes. Preserve command history, draft, pin, cursor and budget. Keep identifiers, commands and metrics stable. No preference storage yet.
+- Validate unknown input with isLocale. The IDs are `en` and `hi-Latn` (Roman Hinglish). Localized<T> requires matching catalog shapes. Fixture tests use `previewMessages[locale].notice(fixtures.length)` for a count-aware notice. Other keys match fixture.unavailable and the four design errors below.
+- Workbench starts in English and exposes a language switch in the briefing and toolbar. Its catalog lives under content/ui. Reformat the same observations on language changes. Preserve command history, draft, pin, cursor and budget. Keep identifiers, commands and metrics stable. No preference storage yet.
 - A future view can await loadThree() on demand. It resolves to null if WebGL2 is unavailable or to Scene, OrthographicCamera and WebGLRenderer constructors. Retain HTML controls and allow retry on a rejected import, renderer failure or context loss. The caller owns renderer disposal and scene cleanup. S0 never requests Three.js from the entry. No 3D work is required for U1.
 
 ### Future module extension
 
 Keep TR-01 v1 stable. Reuse an existing adapter for a data-only exercise with reviewed fixtures, positive and negative tests and both languages. New inputs outside v1 require a versioned schema. A new mechanic adds a trusted adapter with validation, observations, replay, evaluator, accessible workbench and migrations. Keep persistence and skill IDs independent of the scene. Introduce bounded build-time discovery and lazy imports when a second module is needed. Do not evaluate scripts embedded in content.
 
-See [architecture](ARCHITECTURE.md) for the content-only and Page hunt extension checks. The current entry discovers only the U1 export. There is no general pack loader or save format yet.
+See [architecture](ARCHITECTURE.md) for the content-only and Page hunt extension checks. The current entry imports TR-01 directly. There is no general pack loader or save format yet.
 
 ### Input and control semantics
 
@@ -103,6 +104,6 @@ Each Fixture contains fixtureVersion 1, id, commands, expected and run. commands
 
 ## Dependency and privacy notes
 
-Pinned npm versions and integrity hashes are in package-lock.json. Direct packages are MIT except TypeScript (Apache-2.0) and Biome (MIT or Apache-2.0). Compatibility references include [Vite](https://vite.dev/guide/), [Vitest](https://vitest.dev/guide/), [React TypeScript](https://react.dev/learn/typescript), [TypeScript strict](https://www.typescriptlang.org/tsconfig/strict.html), [Zod](https://zod.dev/), [Biome](https://biomejs.dev/reference/configuration/) and [Three.js WebGL](https://threejs.org/docs/pages/WebGL.html). Keep the lockfile lead-owned. jsdom supports local DOM checks. Real browser acceptance remains a later task.
+Pinned npm versions and integrity hashes are in package-lock.json. Direct packages are MIT except TypeScript (Apache-2.0) and Biome (MIT or Apache-2.0). Compatibility references include [Vite](https://vite.dev/guide/), [Vitest](https://vitest.dev/guide/), [React TypeScript](https://react.dev/learn/typescript), [TypeScript strict](https://www.typescriptlang.org/tsconfig/strict.html), [Zod](https://zod.dev/), [Biome](https://biomejs.dev/reference/configuration/) and [Three.js WebGL](https://threejs.org/docs/pages/WebGL.html). Keep the lockfile lead-owned. jsdom supports local DOM checks. See the [I1 handoff](HANDOFF.md) for browser checks and limitations.
 
 Vite uses src as its root, disables publicDir, restricts development file access and writes dist outside src. Use only public application inputs. No books, extracts, secrets, private notes, credentials, builds or local dependency trees belong in Git or in worker materials. The shared boundary smoke test uses synthetic paths. Deployment and a full release audit remain outside this assignment.

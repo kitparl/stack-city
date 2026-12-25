@@ -140,7 +140,7 @@ export function BuildTray({
     onPlacing(null)
     buttons.current[tool]?.focus()
   }
-  const locked = isLocked(session)
+  const locked = !session.playing && isLocked(session)
 
   return (
     <div className="tray" data-region="tray" tabIndex={-1}>

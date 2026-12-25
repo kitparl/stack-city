@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { copy as catalog } from '../../content/ui/messages'
-import { costOf, RULES, type Upgrade, type WorkbenchProps } from '../core/tr01/contract'
+import {
+  costOf,
+  RULES,
+  type RunSpec,
+  type Upgrade,
+  type WorkbenchProps,
+} from '../core/tr01/contract'
 import { previewMessages } from '../core/tr01/messages'
 import type { Locale } from '../platform/locale'
 import { CityScene } from '../world/CityScene'
@@ -16,7 +22,7 @@ import { type Tab, Tabs } from './components/Tabs'
 import { Timeline } from './components/Timeline'
 import { TracePanel } from './components/TracePanel'
 import { num } from './format'
-import { frameAt, hopsFor, sampleDesigns, verdict } from './observe'
+import { frameAt, hopsFor, verdict } from './observe'
 import { canEdit, createSession, type Session, type SessionAction, sessionReducer } from './session'
 import './styles.css'
 import { useFocusKeeper } from './useFocusKeeper'
@@ -26,14 +32,15 @@ const SAMPLE_MS = 1100
 
 const prefersStill = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-export function Workbench({ runScenario }: WorkbenchProps) {
+export function Workbench({
+  runScenario,
+  samples = [],
+}: WorkbenchProps & { samples?: readonly RunSpec[] }) {
   const reduce = useMemo(() => sessionReducer(runScenario), [runScenario])
   const [session, setSession] = useState<Session>(createSession)
   const dispatch = (action: SessionAction) => setSession((current) => reduce(current, action))
-  const [samples] = useState(() => sampleDesigns(runScenario))
-  const [fixture] = useState(() =>
-    samples[0] ? runScenario(samples[0]).source === 'fixture' : false,
-  )
+  // Only fixture previews supply a catalog. Never probe the engine on mount.
+  const fixture = samples.length > 0
 
   const [locale, setLocale] = useState<Locale>('en')
   const [reduced, setReduced] = useState(prefersStill)
@@ -59,7 +66,7 @@ export function Workbench({ runScenario }: WorkbenchProps) {
   const hops = hopsFor(run, session.pin, cursor)
   const chosen = picked?.cursor === cursor ? hops.find((item) => item.seq === picked.seq) : null
   const hop = chosen ?? hops.at(-1) ?? null
-  const frameMs = run && run.frames.length > 12 ? RULES.tickMs : SAMPLE_MS
+  const frameMs = fixture ? SAMPLE_MS : RULES.tickMs
   const editable = canEdit(session)
   const result = run && verdict(run, cursor)
 
@@ -96,12 +103,16 @@ export function Workbench({ runScenario }: WorkbenchProps) {
     wasBriefing.current = briefing
   }, [briefing])
 
-  /** With motion reduced, a test lands on its result; stepping back stays available. */
-  const runTest = () => {
+  const play = () => {
     setPlacing(null)
     setPicked(null)
     dispatch({ type: 'run' })
-    if (reduced) dispatch({ type: 'seek', tick: 100 })
+  }
+
+  /** Reduced motion skips to the result while Play still offers timed replay. */
+  const runTest = () => {
+    play()
+    if (reduced) dispatch({ type: 'seek', tick: RULES.ticks })
     // On a phone the pinned Run button can be far below the district it changes.
     district.current?.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
   }
@@ -154,6 +165,7 @@ export function Workbench({ runScenario }: WorkbenchProps) {
               type="button"
               ref={briefingButton}
               onClick={() => {
+                dispatch({ type: 'pause' })
                 returnTo.current = 'briefing'
                 setBriefing(true)
               }}
@@ -255,12 +267,7 @@ export function Workbench({ runScenario }: WorkbenchProps) {
                 )}
               </div>
             )}
-            <Timeline
-              copy={t}
-              session={session}
-              dispatch={dispatch}
-              onPlay={() => dispatch({ type: 'run' })}
-            />
+            <Timeline copy={t} session={session} dispatch={dispatch} onPlay={play} />
           </div>
 
           <aside className="panel">
@@ -279,6 +286,7 @@ export function Workbench({ runScenario }: WorkbenchProps) {
               ref={panel}
               tabIndex={-1}
             >
+              <h2 className="sr-only">{t.tabs[tab]}</h2>
               {/* Mission and results stay mounted so hints and forecasts survive tab changes. */}
               <div hidden={tab !== 'mission'}>
                 <MissionPanel copy={t} guess={guess} onGuess={setGuess} />
@@ -325,6 +333,7 @@ export function Workbench({ runScenario }: WorkbenchProps) {
 
       {briefing && (
         <Briefing
+          mix={design.mix}
           copy={t}
           locale={locale}
           reduced={reduced}
