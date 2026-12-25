@@ -23,5 +23,10 @@ export default defineConfig({
       ],
     },
   },
-  build: { outDir: path('dist'), emptyOutDir: true },
+  build: {
+    outDir: path('dist'),
+    emptyOutDir: true,
+    // Three.js is one lazy chunk of about 650 kB, 170 kB compressed.
+    chunkSizeWarningLimit: 700,
+  },
 })

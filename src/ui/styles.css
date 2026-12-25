@@ -916,6 +916,327 @@ body {
   margin-top: 20px;
 }
 
+/* ---------- 3D layout: the city fills the desk and panels float on it ---------- */
+
+.layout {
+  position: relative;
+}
+
+.panel-toggle {
+  display: none;
+}
+
+.clearing {
+  position: absolute;
+  inset: 0;
+}
+
+.viewbar {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+:where(.sc) .viewbar button,
+:where(.sc) .viewbar summary {
+  background: rgb(16 29 51 / 0.9);
+}
+
+:where(.sc) .viewbar button:where([aria-pressed="true"]) {
+  background: #173f46;
+}
+
+.viewbar .camera button {
+  width: 44px;
+  padding: 0;
+}
+
+.icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.unavailable {
+  max-width: 260px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgb(16 29 51 / 0.9);
+}
+
+.options {
+  position: relative;
+}
+
+:where(.sc) .options summary {
+  padding: 10px 14px;
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+  color: var(--text);
+  font: 600 14px / 1.5 var(--font-body);
+  list-style: none;
+}
+
+.options summary::-webkit-details-marker {
+  display: none;
+}
+
+.options > div {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(440px, 52dvh);
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgb(20 35 59 / 0.98);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+}
+
+.options li {
+  margin-bottom: 6px;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 4px 16px;
+  background: #173447;
+}
+
+.notice p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.notice[data-kind]:not([data-kind="welcome"]) {
+  background: #3a2c2a;
+}
+
+@media (min-width: 901px) {
+  .panel-toggle {
+    display: block;
+  }
+
+  /* Only the 3D desk can fold its panel away. Everywhere else it stays in the page. */
+  .layout[data-view="3d"] .panel[hidden] {
+    display: none;
+  }
+
+  .layout[data-view="3d"] {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 25vw, 372px);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .layout[data-view="3d"][data-panel="false"] {
+    grid-template-columns: minmax(0, 1fr) 0;
+    column-gap: 0;
+  }
+
+  .layout[data-view="3d"] > :not(.city) {
+    z-index: 1;
+  }
+
+  .layout[data-view="3d"] .play-area {
+    gap: 12px;
+    /* The city below stays draggable between the panels. */
+    pointer-events: none;
+  }
+
+  .layout[data-view="3d"] .play-area > * > *,
+  .layout[data-view="3d"] .play-area > :not(.viewport) {
+    pointer-events: auto;
+  }
+
+  .layout[data-view="3d"] .clearing {
+    inset: 84px 0 0;
+    pointer-events: none;
+  }
+
+  .layout[data-view="3d"] .metrics {
+    top: 0;
+    left: 0;
+  }
+
+  .layout[data-view="3d"] .viewbar {
+    right: 0;
+    bottom: 0;
+  }
+
+  .layout[data-view="3d"] :is(.panel, .timeline, .tray, .outcome) {
+    border: 1px solid rgb(92 123 176 / 0.45);
+    border-radius: 14px;
+    background: rgb(16 29 51 / 0.92);
+    box-shadow: 0 10px 30px rgb(3 8 20 / 0.45);
+  }
+
+  .layout[data-view="3d"] .outcome {
+    border-color: var(--amber);
+  }
+
+  .layout[data-view="3d"] .outcome[data-pass="true"] {
+    border-color: var(--mint);
+  }
+
+  .layout[data-view="3d"] .timeline {
+    padding: 7px 10px;
+  }
+
+  /* One row, so Run test stays on a 768 px tall screen. */
+  .layout[data-view="3d"] .timeline {
+    flex-wrap: nowrap;
+  }
+
+  .layout[data-view="3d"] .timeline input {
+    flex-basis: 80px;
+    min-width: 0;
+  }
+
+  .layout[data-view="3d"] :is(.first-action, .problem) {
+    bottom: 64px;
+  }
+
+  .placement {
+    z-index: 6;
+  }
+}
+
+/* The briefing opens on the city alone, without the desk showing through its words. */
+.sc[data-briefing="true"] .layout[data-view="3d"] > :not(.city),
+.sc[data-briefing="true"] .top-actions,
+.sc[data-briefing="true"] .city > :not(canvas) {
+  visibility: hidden;
+}
+
+@media (min-width: 901px) {
+  /* Solid behind the words, then clear enough to show where the story happens. */
+  .sc[data-briefing="true"]:has(.city) .veil {
+    background: linear-gradient(
+      90deg,
+      rgb(11 20 38 / 0.97) calc(6vw + 400px),
+      rgb(11 20 38 / 0.18) calc(6vw + 760px)
+    );
+  }
+}
+
+/* ---------- notebook ---------- */
+
+:where(.sc) .notebook-veil {
+  align-items: stretch;
+  justify-content: center;
+  padding: clamp(0px, 3vw, 32px);
+  background: rgb(6 12 26 / 0.8);
+}
+
+.notebook {
+  display: flex;
+  flex-direction: column;
+  width: min(1080px, 100%);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.notebook > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pages {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 32px;
+  overflow: auto;
+  padding: 20px;
+}
+
+.pages section {
+  margin-bottom: 28px;
+}
+
+:where(.sc) .shown {
+  padding: 0;
+  list-style: none;
+}
+
+.shown li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.evidence {
+  display: block;
+}
+
+.shown li[data-met="false"] {
+  color: var(--dim);
+}
+
+.shown li[data-met="true"] span::before {
+  content: "✓ " / "";
+  color: var(--mint);
+  font-weight: 700;
+}
+
+:where(.sc) :is(textarea, .moment input) {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--text);
+  font: 15px / 1.5 var(--font-body);
+  resize: vertical;
+}
+
+.moment {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.moment p {
+  margin-bottom: 4px;
+}
+
+:where(.sc) a {
+  color: var(--cyan);
+}
+
+:where(.sc) .pages li:has(> a) {
+  padding-block: 6px;
+}
+
 /* ---------- smaller screens and 200% zoom ---------- */
 
 @media (max-width: 900px) {
@@ -940,8 +1261,17 @@ body {
     font-size: 16px;
   }
 
+  /* The language switch shares the title row, which leaves more screen for the city. */
   .top-actions {
-    margin-left: 0;
+    display: contents;
+  }
+
+  .top-actions > button {
+    order: 1;
+  }
+
+  .top-actions > fieldset {
+    margin-left: auto;
   }
 
   .layout {
@@ -956,6 +1286,59 @@ body {
   .viewport .scene {
     position: relative;
     aspect-ratio: 4 / 3;
+  }
+
+  /* The canvas and this gap share one size, so the page scrolls as a single column. */
+  .clearing,
+  .city {
+    position: relative;
+    inset: auto;
+    height: min(100vw, 58dvh);
+  }
+
+  .city {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    /* Above the gap that reserves its space, or touches would never reach it. */
+    z-index: 1;
+  }
+
+  .viewbar {
+    position: static;
+    justify-content: flex-start;
+    padding: 8px 10px;
+    background: var(--panel);
+  }
+
+  .options > div {
+    right: auto;
+    left: 0;
+  }
+
+  .options {
+    position: static;
+  }
+
+  .options[open] > div {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin-top: 8px;
+  }
+
+  .pages {
+    display: block;
+    padding: 14px;
+  }
+
+  .notebook > header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    border-radius: 16px 16px 0 0;
+    background: var(--panel);
   }
 
   .metrics,

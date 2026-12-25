@@ -2,7 +2,7 @@ import WebGL from 'three/addons/capabilities/WebGL.js'
 import { expect, it, vi } from 'vitest'
 import { previewMessages } from '../../src/core/tr01/messages'
 import { isLocale, locales } from '../../src/platform/locale'
-import { loadThree } from '../../src/platform/three'
+import { load3D, supports3D } from '../../src/platform/three'
 
 it('recognizes supported locale IDs and keeps the same nonempty messages for each', () => {
   for (const locale of locales) {
@@ -20,18 +20,27 @@ it('recognizes supported locale IDs and keeps the same nonempty messages for eac
   expect(previewMessages['hi-Latn'].notice(1)).toContain('1 simulated sample hai.')
 })
 
-it('leaves the HTML path available when WebGL2 is absent', async () => {
-  expect(await loadThree()).toBeNull()
+it('never downloads a renderer when WebGL2 is absent', async () => {
+  const load = vi.fn(async () => 'renderer')
+  expect(supports3D()).toBe(false)
+  expect(await load3D(load)).toBeNull()
+  expect(load).not.toHaveBeenCalled()
 })
 
-it('loads real Three.js constructors after a positive capability probe without starting a renderer', async () => {
+it('loads the real city module after a positive probe without starting a renderer', async () => {
   const probe = vi.spyOn(WebGL, 'isWebGL2Available').mockReturnValue(true)
   try {
-    const three = await loadThree()
-    if (!three) throw new Error('Three.js did not load')
-    expect(new three.Scene().isScene).toBe(true)
-    expect(new three.OrthographicCamera().isOrthographicCamera).toBe(true)
-    expect(three.WebGLRenderer).toBeTypeOf('function')
+    const city = await load3D(() => import('../../src/world/city3d/city'))
+    expect(city?.mountCity).toBeTypeOf('function')
+  } finally {
+    probe.mockRestore()
+  }
+})
+
+it('passes a failed download on so the caller can offer the map', async () => {
+  const probe = vi.spyOn(WebGL, 'isWebGL2Available').mockReturnValue(true)
+  try {
+    await expect(load3D(() => Promise.reject(new Error('offline')))).rejects.toThrow('offline')
   } finally {
     probe.mockRestore()
   }

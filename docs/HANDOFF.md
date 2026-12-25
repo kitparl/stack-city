@@ -1,6 +1,6 @@
 # Stack City · Lead checkpoint
 
-**I1 · Playable TR-01 verified locally on main.** See the last entry and [task board](TASK_BOARD.md). Earlier assignments are historical. Stop before Phase 2.
+**V1 · Phase 2 complete and verified locally on main, not committed (Claude Code lead).** See the last entry and [task board](TASK_BOARD.md). Earlier assignments are historical. C1 needs a new owner assignment. No deployment.
 
 ## Original kit state · superseded
 
@@ -130,3 +130,38 @@ This checkpoint travels in the one authorized baseline commit. Final operations 
 - Inspected desktop and mobile screenshots. Checked both languages at 1440 × 900, 1366 × 768, 1024 × 768, 912 × 1150, 683 × 384, 390 × 844 and 320 × 640. Additional Chromium overlap checks included 1280 × 720 and 912 × 740. Emulated touch flow at 390 × 844 passed in all three browsers. No physical device, screen reader or learner review. In-memory sessions only. No 3D or Phase 2 work.
 - Development server left on http://127.0.0.1:5173/ with `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`. HTTP 200 and Chromium playback with language switching at 0.5×, 1× and 2× verified. Updated the API record and task board. Preserved worker progress files, branches and checkouts.
 - Final operation for this note is a reviewed local integration commit on main. Verify the index and Git ancestry, then check git log -1, git worktree list and clean status in each tree. Stop here. On resume verify the commit and owner assignment before any further work. No push, deployment or VPS access.
+
+## V1 · Phase 2, first complete 3D mission · Claude Code · main · 25 December 2026
+
+- 15:55 UTC · Owner assigned Phase 2 only. Turn TR-01 into an interactive 3D mission in the player's browser. Keep the engine, both languages, the accessible interface, phones, replay and recovery. Measure performance, inspect screenshots, update this note and the board. No commit, push or deployment was requested.
+- Verified before editing · main clean at aa0fe51, both worker trees clean, no other writer in this checkout. `npm run check` passed 112/112 tests and the build. JS 348.41 kB, gzip 108.81 kB. Port 5173 belongs to the earlier Codex development server. Leave it running.
+- Decisions · Direct Three.js in a lazy chunk with no new dependency. The SVG district stays as the map view and as the fallback. Simulation, contract and assessment stay untouched. Every packet, queued cube, stadium seat and waiting fan is drawn from the recorded frames and trace. Trains, autos and boats are scenery and stop while a trace is studied. Saves use localStorage behind a small adapter because the payload is a few kB and must be written synchronously when the page closes.
+- Next · World layout, flow model and camera rig with unit tests, then meshes, interface, saves and notebook.
+- 16:28 UTC · 3D city, saves, notebook and placement built. 160/160 tests, lint, format and types passed before the governor change below. Browser checks passed for pointer, touch, keyboard, saves, context loss, missing WebGL and 12 size and language pairs with no axe findings. Mission passes in Chromium 161, Firefox 162 and WebKit 27.2. Next · test the 30 fps cap rule in quality.ts, measure the software renderer, full npm run check, then final docs. No commit.
+
+### V1 result · 16:32 UTC
+
+**Phase 2 is complete in the working tree. Nothing is staged, committed, pushed or deployed. Stop here.**
+
+- Built · src/world/city3d/ and City3D.tsx (city, stadium, coast, components, packets, queue, camera, picking, quality), src/platform/save.ts, src/ui/progress.ts, placement.ts, ViewBar and Notebook. Both languages cover all new text. See [contract](API_CONTRACT.md) for the 3D boundary and save format.
+- Unchanged · src/engine, src/core, package.json and the lockfile. vite.config.ts only raises the chunk size warning to 700 kB for the lazy Three.js chunk.
+- Automated · 162 tests in 18 files, lint, format, types and build. New tests cover saves, resume, evidence, placement, packet flow, layout, camera and quality.
+- Browser checks on the production build · pan, zoom, turn, pinch, keyboard camera, component, plot and waiting-request selection, keyboard-only mission, refresh during a run, export, import, start over, damaged and newer saves, context loss twice, missing WebGL2, failed download, reduced motion. No overflow, overlap, cut text or axe WCAG 2.2 AA findings at 1440×900, 1366×768, 1024×768, 844×390, 390×844 and 320×640 in both languages. The mission passes and resumes in Chromium 161, Firefox 162 and WebKit 27.2.
+- Fixed during review · touches never reached the city on phones, a hidden panel left 226 px of sideways scroll, names overlapped on narrow views, Run test fell below a 1024×768 screen, the desk showed through the briefing, 75 Hz displays were halved, battery savers caused a needless drop in detail, and very slow devices waited too long for less detail.
+
+| Measured on an Apple M1 Pro laptop | Result |
+|---|---|
+| Download, gzip | Page, styles and app 129 kB, 3D chunk 168 kB, about 297 kB in total. No textures, fonts or outside requests |
+| Chromium 1440×900 high, idle | 16.7 ms median, 16.8 ms slowest, 76 draw calls, 249k triangles |
+| WebKit 1440×900, live playback | 17.0 ms median in all tiers, 19 to 20 ms slowest, 84 draw calls, 254k / 222k / 174k triangles |
+| Firefox 1440×900 high | 16.7 ms median |
+| Phone size, CPU slowed 4×, idle | Medium tier, 16.7 ms median, 217k triangles |
+| Start of the city | One stall of about 230 ms, about 680 ms with CPU slowed 4×, behind the briefing |
+| Main thread during playback | About 11% |
+| Ten switches between map and 3D | Heap 10.9 to 12.2 MB, no context warnings |
+| No GPU (software renderer) | About 200 ms a frame. Detail reaches low within 10 s, the map is offered after about 30 s |
+
+- Limits · No physical phone, low-end laptop or screen reader was tested. Phone figures are desktop emulation. Chromium playback was only seen at 30 fps because the laptop battery was low and even a blank page was capped, so its 60 fps playback is not measured. No learner has tried the mission. The server only sends static files, about 1.1 MB on disk, and the VPS was not contacted.
+- Not built · sound, a comparison ghost and a city-wide mission map. They were outside the assigned list.
+- Deviation · localStorage instead of the planned IndexedDB. The reason is in the contract.
+- Safe resume · Run git status, then npm run check, then npm run dev. Review and commit only when the owner asks. New files are listed by git status as untracked and exist nowhere else.

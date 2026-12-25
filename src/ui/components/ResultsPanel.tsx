@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { Copy } from '../../../content/ui/messages'
 import type { Verdict } from '../../core/tr01/assessment'
 import type { Frame, RunResult } from '../../core/tr01/contract'
@@ -138,16 +137,19 @@ export function ResultsPanel({
   copy,
   session,
   guess,
+  forecast,
+  onForecast,
   dispatch,
 }: {
   copy: Copy
   session: Session
   guess: Guess | null
+  forecast: 'yes' | 'no' | null
+  onForecast: (answer: 'yes' | 'no') => void
   dispatch: (action: SessionAction) => void
 }) {
   const { run, cursor, design } = session
   const result = run && verdict(run, cursor)
-  const [forecast, setForecast] = useState<'yes' | 'no' | null>(null)
   const t = copy.results
 
   return (
@@ -195,7 +197,7 @@ export function ResultsPanel({
                 key={answer}
                 type="button"
                 aria-pressed={forecast === answer}
-                onClick={() => setForecast(answer)}
+                onClick={() => onForecast(answer)}
               >
                 {copy.transfer[answer]}
               </button>

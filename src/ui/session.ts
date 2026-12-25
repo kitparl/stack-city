@@ -30,6 +30,8 @@ export type Session = {
   speed: 0.5 | 1 | 2
   pin: number
   attempts: RunResult[]
+  /** Designs whose replay has reached the last tick. */
+  finished: string[]
   beforeKey: string | null
   branched: boolean
   problem: Problem | null
@@ -41,6 +43,8 @@ export type SessionAction =
   | { type: 'trace' }
   | { type: 'compare'; key: string }
   | { type: 'dismiss' }
+  /** Show a saved design at a saved tick, as one undoable change. */
+  | { type: 'open'; spec: RunSpec; tick: number }
 
 export const createSession = (): Session => ({
   design: designFor('normal', []),
@@ -53,6 +57,7 @@ export const createSession = (): Session => ({
   speed: 1,
   pin: RULES.ashaId,
   attempts: [],
+  finished: [],
   beforeKey: null,
   branched: false,
   problem: null,
@@ -74,8 +79,15 @@ export const isLocked = (s: Session): boolean =>
 
 export const canEdit = (s: Session): boolean => !s.playing && !isLocked(s)
 
+const noteFinish = (s: Session, tick: number): string[] => {
+  if (!s.run || tick !== s.run.frames.at(-1)?.tick) return s.finished
+  const key = designKey(s.run.spec)
+  return s.finished.includes(key) ? s.finished : [...s.finished, key]
+}
+
 const show = (s: Session, tick: number, playing: boolean): Session => ({
   ...s,
+  finished: noteFinish(s, tick),
   cursor: tick,
   reached: Math.max(s.reached, tick),
   playing: playing && tick < (s.run?.frames.at(-1)?.tick ?? 0),
@@ -177,6 +189,16 @@ export function sessionReducer(runScenario: RunScenario) {
         return { ...s, pin: action.requestId }
       case 'compare':
         return { ...s, beforeKey: action.key }
+      case 'open': {
+        const parsed = specSchema.safeParse(action.spec)
+        if (!parsed.success) return s
+        const same = designKey(parsed.data) === designKey(s.design)
+        const base = same
+          ? { ...s, playing: false, branched: false }
+          : { ...redesign(s, parsed.data), past: [...s.past, s.design], future: [] }
+        const ready = action.tick > 0 ? observe(base) : base
+        return ready.run ? show(ready, action.tick, false) : ready
+      }
       case 'dismiss':
         return { ...s, problem: null }
     }

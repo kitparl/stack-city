@@ -1,40 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Copy } from '../../../content/ui/messages'
 import { costOf, RULES, type RunSpec, specSchema, type Upgrade } from '../../core/tr01/contract'
 import { previewMessages } from '../../core/tr01/messages'
 import type { Locale } from '../../platform/locale'
+import { type CacheChoice, withoutTool, withTool } from '../placement'
 import { canEdit, isLocked, type Session, type SessionAction } from '../session'
 import { ToolIcon } from './ToolIcon'
 
 const TOOLS: Upgrade[] = ['api', 'cache', 'database']
 
 type DesignError = Extract<keyof (typeof previewMessages)['en'], `design.${string}`>
-type Cache = { event: boolean; live: boolean; unsafe: boolean }
-
-function proposal(design: RunSpec, tool: Upgrade, cache: Cache): RunSpec {
-  const next = { ...design, upgrades: [...design.upgrades, tool] }
-  if (tool !== 'cache') return next
-  return {
-    ...next,
-    preview: cache.live && cache.unsafe,
-    routes: {
-      event: cache.event ? 'cache' : 'database',
-      live: cache.live ? 'cache' : 'database',
-    },
-  }
-}
-
-function without(design: RunSpec, tool: Upgrade): RunSpec {
-  const next = { ...design, upgrades: design.upgrades.filter((item) => item !== tool) }
-  if (tool !== 'cache') return next
-  return { ...next, preview: false, routes: { event: 'database', live: 'database' } }
-}
 
 function Placement({
   copy,
   locale,
   design,
   tool,
+  cache,
+  onCache,
   onConfirm,
   onCancel,
 }: {
@@ -42,11 +25,12 @@ function Placement({
   locale: Locale
   design: RunSpec
   tool: Upgrade
+  cache: CacheChoice
+  onCache: (cache: CacheChoice) => void
   onConfirm: (spec: RunSpec) => void
   onCancel: () => void
 }) {
-  const [cache, setCache] = useState<Cache>({ event: true, live: false, unsafe: false })
-  const spec = proposal(design, tool, cache)
+  const spec = withTool(design, tool, cache)
   const checked = specSchema.safeParse(spec)
   const code = checked.success ? null : checked.error.issues[0]?.message
   const reason = code?.startsWith('design.') ? previewMessages[locale][code as DesignError] : null
@@ -58,13 +42,13 @@ function Placement({
     button?.focus()
   }, [])
 
-  const option = (key: keyof Cache, label: string) => (
+  const option = (key: keyof CacheChoice, label: string) => (
     <label>
       <input
         type="checkbox"
         aria-label={label}
         checked={cache[key]}
-        onChange={(event) => setCache({ ...cache, [key]: event.target.checked })}
+        onChange={(event) => onCache({ ...cache, [key]: event.target.checked })}
       />
       {label}
     </label>
@@ -123,6 +107,8 @@ export function BuildTray({
   dispatch,
   placing,
   onPlacing,
+  cache,
+  onCache,
   onRun,
 }: {
   copy: Copy
@@ -131,6 +117,8 @@ export function BuildTray({
   dispatch: (action: SessionAction) => void
   placing: Upgrade | null
   onPlacing: (tool: Upgrade | null) => void
+  cache: CacheChoice
+  onCache: (cache: CacheChoice) => void
   onRun: () => void
 }) {
   const { design } = session
@@ -151,6 +139,8 @@ export function BuildTray({
           locale={locale}
           design={design}
           tool={placing}
+          cache={cache}
+          onCache={onCache}
           onConfirm={(spec) => {
             dispatch({ type: 'configure', spec })
             close(placing)
@@ -175,7 +165,7 @@ export function BuildTray({
               }}
               onClick={() => {
                 if (installed) {
-                  dispatch({ type: 'configure', spec: without(design, tool) })
+                  dispatch({ type: 'configure', spec: withoutTool(design, tool) })
                   onPlacing(null)
                 } else onPlacing(placing === tool ? null : tool)
               }}

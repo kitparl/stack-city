@@ -41,7 +41,8 @@ Use relative imports. Both worker entries use ../core/tr01/contract. Only tests 
 | src/core/tr01/fixtures.ts | fixtures, fixtureSchema, mockRun | Fixture |
 | src/core/tr01/messages.ts | previewMessages | — |
 | src/platform/locale.ts | locales, isLocale | Locale, Localized<T> |
-| src/platform/three.ts | loadThree | — |
+| src/platform/three.ts | supports3D, load3D | — |
+| src/platform/save.ts | preferencesSchema, parseSave, makeSave, createSaveStore | Preferences, Save, Parsed, SaveStore |
 
 Schemas are strict Zod objects or unions. Use safeParse for external drafts and show localized validation issues. Use parse at a trusted boundary that must reject malformed data. Inputs and outputs are plain serializable values. Treat fixture exports and specs as read-only. Never mutate a caller's design.
 
@@ -59,18 +60,28 @@ const finalFrame = preview.frames.at(-1)
 ### Localization and rendering
 
 - Validate unknown input with isLocale. The IDs are `en` and `hi-Latn` (Roman Hinglish). Localized<T> requires matching catalog shapes. Fixture tests use `previewMessages[locale].notice(fixtures.length)` for a count-aware notice. Other keys match fixture.unavailable and the four design errors below.
-- Workbench starts in English and exposes a language switch in the briefing and toolbar. Its catalog lives under content/ui. Reformat the same observations on language changes. Preserve command history, draft, pin, cursor and budget. Keep identifiers, commands and metrics stable. No preference storage yet.
-- A future view can await loadThree() on demand. It resolves to null if WebGL2 is unavailable or to Scene, OrthographicCamera and WebGLRenderer constructors. Retain HTML controls and allow retry on a rejected import, renderer failure or context loss. The caller owns renderer disposal and scene cleanup. S0 never requests Three.js from the entry. No 3D work is required for U1.
+- Workbench starts in English and exposes a language switch in the briefing and toolbar. Its catalog lives under content/ui. Reformat the same observations on language changes. Preserve command history, draft, pin, cursor and budget. Keep identifiers, commands and metrics stable. Preferences are saved, as described below.
+- V1 replaces loadThree with two functions in src/platform/three.ts. supports3D() probes WebGL2. load3D(load) runs a dynamic import only where that probe passes and otherwise resolves to null. src/world/City3D.tsx is the only caller. Three.js and the city sit in one lazy chunk that browsers without WebGL2 never download. The SVG district remains as the Map view and takes over when WebGL2 is missing, the download fails or the context is lost.
+- mountCity(canvas, events) in src/world/city3d/city.ts returns anchor, update, resize, setQuality, camera and dispose. It receives recorded frames and trace events and never calls the engine. layout, flow, rig and quality are renderer-free and tested in tests/world. Every request cube, lit seat, scoreboard number and warning is read from the shown tick. Trains, autos, boats and water are scenery, and the Display menu says so.
 
 ### Future module extension
 
 Keep TR-01 v1 stable. Reuse an existing adapter for a data-only exercise with reviewed fixtures, positive and negative tests and both languages. New inputs outside v1 require a versioned schema. A new mechanic adds a trusted adapter with validation, observations, replay, evaluator, accessible workbench and migrations. Keep persistence and skill IDs independent of the scene. Introduce bounded build-time discovery and lazy imports when a second module is needed. Do not evaluate scripts embedded in content.
 
-See [architecture](ARCHITECTURE.md) for the content-only and Page hunt extension checks. The current entry imports TR-01 directly. There is no general pack loader or save format yet.
+See [architecture](ARCHITECTURE.md) for the content-only and Page hunt extension checks. The current entry imports TR-01 directly. There is no general pack loader yet.
+
+### Saved progress
+
+Workbench takes an optional store besides WorkbenchProps. src/main.tsx passes createSaveStore(). Without a store the game runs from memory, as the fixture tests do.
+
+- The envelope is format stack-city-save, version 1, savedAt, preferences and packs. Each pack validates its own record. Unknown packs are kept as they are. The TR-01 record is recordSchema in src/ui/progress.ts. It holds designs, cursor, pin, evidence, notes and saved moments. Runs are never stored. They are recomputed from designs, so a record with other rules is refused.
+- localStorage key stack-city/save holds the game. /previous keeps the copy replaced by an import or a reset. /damaged keeps a file that could not be read. A file from a newer version is never overwritten.
+- This departs from the IndexedDB plan in [architecture](ARCHITECTURE.md). The record is a few kilobytes and must be written synchronously when the page closes. Reconsider when a pack needs more than about 1 MB. Two open tabs share one save and the last writer wins.
+- Saving happens on pause, finish, edit and page close, never on each tick. Notebook evidence needs an engine observation at the shown tick. Reading, hints and fixtures earn none.
 
 ### Input and control semantics
 
-RunScenario is synchronous (spec: RunSpec) => RunResult for this small bounded exercise. WorkbenchProps contains runScenario. The adapter accepts a validated design, returns a complete observation for playback and does not schedule wall time. A future asynchronous transport must preserve these semantics. No worker thread protocol or save format is required in S0.
+RunScenario is synchronous (spec: RunSpec) => RunResult for this small bounded exercise. WorkbenchProps contains runScenario. The adapter accepts a validated design, returns a complete observation for playback and does not schedule wall time. A future asynchronous transport must preserve these semantics. No worker thread protocol is required.
 
 - RunSpec carries version 1, missionId TR-01, nonnegative integer seed, mix normal or changed, upgrades array, routes with event and live destinations, and boolean preview. Every fixture uses seed 1. No random service order. Cost equals costOf(upgrades) in credits. RULES holds constants, timings, prices, mix counts, capacities and Asha's ID.
 - Gateway → API is fixed. Route each class to database or cache. The cache must be present exactly when connected. Each of api, cache and database may be purchased once for 2, 3 and 5 credits respectively, total ≤5. API capacity changes from 12 to 24 only. Database capacity changes from 6 to 12. All live checks require database except in an explicit unsafe preview. Preview never earns credit.

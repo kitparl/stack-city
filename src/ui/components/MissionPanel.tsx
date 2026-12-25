@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { Copy } from '../../../content/ui/messages'
 
 export type Guess = keyof Copy['prediction']['options']
@@ -7,12 +6,15 @@ export function MissionPanel({
   copy,
   guess,
   onGuess,
+  hints,
+  onHints,
 }: {
   copy: Copy
   guess: Guess | null
   onGuess: (guess: Guess) => void
+  hints: number
+  onHints: (shown: number) => void
 }) {
-  const [shown, setShown] = useState(0)
   return (
     <>
       <p className="story">{copy.briefing.story}</p>
@@ -40,13 +42,13 @@ export function MissionPanel({
       <section>
         <h3>{copy.hints.heading}</h3>
         <ol aria-live="polite">
-          {copy.hints.list.slice(0, shown).map((hint) => (
+          {copy.hints.list.slice(0, hints).map((hint) => (
             <li key={hint}>{hint}</li>
           ))}
         </ol>
-        {shown < copy.hints.list.length && (
-          <button type="button" onClick={() => setShown(shown + 1)}>
-            {shown ? copy.hints.more : copy.hints.next}
+        {hints < copy.hints.list.length && (
+          <button type="button" onClick={() => onHints(hints + 1)}>
+            {hints ? copy.hints.more : copy.hints.next}
           </button>
         )}
       </section>

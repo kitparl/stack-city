@@ -2,7 +2,7 @@
 
 Only the lead edits this table. Worker progress arrives at integration. It is not synchronized live.
 
-**Owner scope · I1 only, 25 December 2026.** Local integration on main. Stop before Phase 2. Both worker branches and worktrees remain intact.
+**Owner scope · V1 only, 25 December 2026.** Phase 2 on main. Stop after Phase 2. No commit, push or deployment. Both worker branches and worktrees remain intact.
 
 | Assignment | Owner | Depends on | Actual status | Exit check |
 |---|---|---|---|---|
@@ -11,11 +11,17 @@ Only the lead edits this table. Worker progress arrives at integration. It is no
 | E1 · Queue simulation | Engine | S0 | [Complete](ENGINE_PROGRESS.md) at 557032c | Seven queue cases, invalid routing and deterministic replay |
 | U1 · Controls | UI | S0 | [Complete](UI_PROGRESS.md) at 6d596cd | Keyboard-operable flow against shared fixtures, both languages |
 | I1 · Integration | Lead | E1 + U1 | Verified locally on main | Controls drive real engine and tests pass |
-| V1 · Stadium | Lead assigns | I1 | Unstarted | 3D and accessible views share one engine |
+| V1 · Stadium | Lead · Claude Code | I1 | Verified locally on main, awaiting owner review and commit | 3D and accessible views share one engine |
 | C1 · Campaign and extension proof | Lead assigns | V1 and owner scope | Unstarted | Four SQL datasets, five schedules, debrief and two extension paths |
 | R1 · Release preparation | Lead | C1 and owner scope | Unstarted | Measured build, exclusion tests, local rollback and runbook only |
 
-## Step 4 · I1 verification
+## V1 verification
+
+- Run `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` on main. Trace Asha's request, run the test to see the line grow, tap the cache plot twice, then run again to open Gate 4. Display explains what each shape means.
+- 162 tests, lint, format, types and build pass. The 3D and map views read the same engine frames. Browser, layout, accessibility and performance results are in the [handoff](HANDOFF.md).
+- Open before release · a physical phone, a low-end laptop, a screen reader and a learner session.
+
+## Historical Step 4 · I1 verification
 
 - E1 fast-forwarded first. U1 merged into main at d756b85. The [entry and contract](API_CONTRACT.md) now use the real simulator. The production module list excludes the fixture adapter.
 - Run `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` on main and visit [Stack City](http://127.0.0.1:5173/). Start with Asha's trace, then run the baseline, install the event cache, rerun and switch to the surge.
