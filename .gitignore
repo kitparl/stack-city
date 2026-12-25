@@ -1,0 +1,19 @@
+# Local-only Stack City library, offline audit and derived material
+/private-books/
+/.private-research/
+*.[pP][dD][fF]
+/tmp/pdfs/
+
+# Local development, generated output and credentials
+.DS_Store
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+*.pem
+*.key
+.npmrc
