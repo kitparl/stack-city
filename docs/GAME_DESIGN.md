@@ -2,7 +2,7 @@
 
 **Build it. Break it. Explain it.** Single-player browser campaign for someone learning to diagnose a system. The opening question is personal. Asha tapped Find seats at Gate 4. Where did her request wait, and what would make the next one faster without giving the wrong answer?
 
-This is a design specification. [Research](RESEARCH.md) explains evidence and limits. [Architecture](ARCHITECTURE.md) defines the proposed implementation. Only playable incidents appear on the eventual map.
+This is a design specification. [Research](RESEARCH.md) explains evidence and limits. [Architecture](ARCHITECTURE.md) defines the proposed implementation. Only playable incidents appear on the eventual map. The [current fixture adapter](API_CONTRACT.md) supplies seven static cases, ticks 1, 2 and 100, and only Asha's trace. Label previews in both languages. Disable inspection of missing observations and never award mastery from a fixture preview.
 
 ## Experience and navigation
 
@@ -28,6 +28,34 @@ Use the reference's high three-quarter angle and coastal light. Create original 
 - At 390 × 844 use tap-select then tap-place, pinned Run, a collapsible sheet with button alternative, list view and full-screen editor retaining drafts under the software keyboard. Preserve selection after rotation. No hover-only state.
 - Every graded action has a semantic HTML counterpart. Tab to regions, arrow through items, Enter to inspect or confirm, Escape to cancel, named buttons for move up/down and connect. Keep visible focus and return it after sheets. Use 44 px targets where practical, text timeline and table with labeled columns. Announce pause, validation, completion and failure without streaming ticks. At 200% zoom reflow. On WebGL loss or reduced detail use the same selectable list and live state. Skip motion leaves event order intact.
 
+### What changes on the field
+
+The camera has three stops. **Overview** orients the player at the stadium. **Follow** keeps the selected request or seat in view until the next event. **Inspect** holds still while the learner compares evidence. Clicking a landmark, choosing a list row or following a trace selects the same entity. Camera reset keeps the pin, edit and logical time. Hide occluding roofs on focus. In reduced motion, jump directly to the selected state. Pause decorative motion while studying the trace.
+
+| Incident | 3D action and consequence | Same decision in the list view | Persistent reward |
+|---|---|---|---|
+| Gate 4 | Select the repeated-read lane, preview a translucent cache, confirm the connection. Replay to see which packets bypass the drum. | Select Event reads → Cache → Confirm. Compare DB in, served, pending and stale. Open cost in the top strip. | Open the repaired gate |
+| Missing passes | Select a lit seat for its ticket and ordered notification history. A repeated row adds a count to that seat. | Focus a result row to open its history. A missing row appears in the diff even when no seat was selected. | Restore the pass displays |
+| Last seat | Split B12 into two sight lines from the fans. The ledger records each effect even if the owner plaque changes. | Step the two ordered lanes and inspect the owner, append count, stored result and reply separately. | Light the stadium after the combined transfer |
+
+Show a precise queue count even when the plaza fills. Proposed low-detail scale is one group marker for 12 waiting requests, plus a labeled remainder. At 600 waiting show 50 groups, at 3 show the remainder only. Asha's separate locator overlays her group and adds no work. Comparisons synchronize at one tick with a shared camera, a baseline outline and a numeric difference. On small screens toggle attempts without moving the cursor. All cosmetic rewards persist independently of scenario resets.
+
+### Entry skills and optional practice
+
+Start each incident with a short diagnostic on throwaway data. An independent correct answer skips that lesson. A miss offers a worked step and an unprompted second case. Keep the original draft, prediction and return location. These are suggested learning dependencies, with no requirement to clear an unrelated track.
+
+| Skill | Useful prerequisite | Ready when the player can… |
+|---|---|---|
+| Q1 | Count per interval, FIFO | Deduce that 5 arrivals and 3 completions leave 2 from an empty queue. |
+| Q2 | Q1 and a distinction between shared information and live state | Reuse a stadium address and check current inventory at the source. |
+| Q3 | Q1 and Q2, units and populations | Balance 10 arrivals against 7 correct, 1 stale and 2 waiting. Explain whose latency is missing. |
+| S1 | Read a row and primary key | Project two columns, filter status and order unsorted IDs on a practice table. |
+| S2 | S1, one-to-many relationships | Reject a history with both failure and success from a no-success result. |
+| S3 | S1, NULL and outer joins | Distinguish an absent child from a present child with an unknown result, then apply S2. |
+| B1 | Event order, reads vs writes | Identify two legal observations of a free resource before either write. |
+| B2 | B1, intent vs delivery | Tell a second customer from a repeated delivery after a missing reply. |
+| B3 | B2, scope and payload | Detect a changed target with the same caller and key. Explain why rejecting every claim also fails. |
+
 ## TR-01 · The line outside Gate 4
 
 **Skills Q1–Q3.** Predict the constrained node, protect freshness and meet a deadline for 5 credits. In this teaching model a request checks information. It cannot sell a ticket.
@@ -48,7 +76,9 @@ Admit → resolve cache → enqueue remaining requests → take oldest DB work �
 
 Pass only for 1,200 correct, zero pending, zero stale live checks and spend ≤5. Efficiency requires a pass at ≤3. Example negative preview routes everything to a stale cache. First violation is request 10 on normal mix, 4 on changed mix. Normal totals are 900 correct, 300 incorrect and zero queued. A live DB path is mandatory for graded runs. Never promote a preview.
 
-**Transfer.** Ask for a forecast before switching to three repeated and nine live reads. At tick 1 the warm route sends nine to DB and six finish. The queue grows by three per tick. Show 30/s diverted, 90/s at DB and 60/s served. Rebuild for the same 5-credit cap. After clearing, a no-grade mix slider sets 0–12 repeated reads and fills the remainder with live checks. Keep the warm assumption visible. Cold starts and invalidation can increase misses. They are separate future scenarios.
+**Transfer.** Ask for a forecast before switching to three repeated and nine live reads. At tick 1 the warm route sends nine to DB and six finish. The queue grows by three per tick. Show 30/s diverted, 90/s at DB and 60/s served. Rebuild for the same 5-credit cap. If the learner chose the DB upgrade first, keep that valid repair. Ask what would happen on a cheaper cache-only replay. Never force a purchase sequence.
+
+**Where the answer changes.** The two v1 mixes provide the initial sandbox switch. A later ungraded slider needs a new scenario version. With 12 requests per tick and 6 DB slots, exactly 6 safe hits per tick keep pace. With 5 hits, 1 per tick waits and 100 remain by tick 100. A cold cache could miss even when reads are eligible. Distinguish eligible reads from actual hits. The boundary example assumes constant arrivals, capacity and hits throughout. It cannot predict burst traffic.
 
 **Hints in order.** Find the growing queue. Compare input and service. Route one event lookup as an example and let the player complete the path. Compare cost with the DB-only repair even after success.
 
@@ -87,6 +117,8 @@ Use move buttons to reorder allowed reads, attempts and retries while respecting
 
 Grade all schedules from fresh state. Require one successful effect, its matching owner, delivery progress and consistent replay. Reject silence, reject-all, a second append even with the same ID, or a conflict changing state. Hints reveal the history, then the deciding write, then the lost response boundary. Transfer by reversing which winner loses the response and combining an in-flight retry with restart after commit. A restart before commit would require a separate recovery scenario. Only one local transaction is modeled. Payments, email and external services would need additional reconciliation.
 
+**Two independent controls.** Have the player change only one rule between attempts. A durable result per key cannot arbitrate between A1 and K1 if both use stale read decisions. With atomic claims alone the retry may get “already taken” after a successful but unacknowledged commit. A volatile record can survive a second call yet vanish on restart. For the durable design, place one unique winning claim per event and seat, and one result per customer, operation and key. Seat belongs to the compared payload. Register identical pending calls behind the first, then deliver its result to each. A denial is a reply, never a confirmation. Use an ordered effect log independent of the owner's current value.
+
 ## Walkthrough and assessment
 
 Choose Hinglish and trace request 12. At the end of tick 1 six wait, including Asha. She finishes on tick 2, even though the queue later reaches 600. Add API and pin the unchanged wait. Undo, connect only repeated reads to the cache and compare the first divergence at tick 1. Asha finishes within that tick. Spend 3 and clear the queue. Predict the changed mix, watch the first three wait, replace the cache with the DB upgrade and finish for 5. Gate 4 opens.
@@ -111,6 +143,17 @@ For each skill record unseen → introduced → guided → independent → trans
 
 All surfaces use reviewed locale keys with typed placeholders and plural forms. Preserve identifiers, input, SQL literals, units and raw engine messages. Switching language preserves camera, selection, draft, time, hints and result. Glossary links show definition, unit, last example, significance and a common misreading such as ignoring unfinished requests in p95.
 
+| Screen or action | English | Roman Hinglish |
+|---|---|---|
+| Preview banner | Simulated sample. Only three ticks are available. | Ye simulation ka sample hai. Sirf teen ticks dekh sakte ho. |
+| Accessible pin label | Follow request {id} | Request {id} ka raasta dekho |
+| Prediction | If live checks triple, will the queue grow? | Live checks teen guna ho jaayen toh kya queue badhegi? |
+| SQL error beside the raw diagnostic | Check the column name on line {line}. Your draft is safe. | Line {line} par column ka naam check karo. Tumhari query abhi bhi editor mein hai. |
+| Glossary | A retry repeats an earlier request. It can arrive after the first one succeeded. | Retry mein pehli request dobara bhejte hain. Ho sakta hai pehli baar hi kaam ho gaya ho. |
+| Save failure | Progress is in this tab only. Export before closing. | Progress abhi sirf is tab mein hai. Band karne se pehle export kar lo. |
+
+Ask a bilingual reviewer to follow each instruction without consulting the other language and check that both lead to the same action. Explain familiar technical terms like queue and retry on first use. Preserve status literals such as `sent`. When a line number is unavailable use a different message. Test both singular and plural announcements. Mark the current language for assistive technology and listen to actual mixed-language output before deciding pronunciation support is adequate.
+
 ## Curriculum map beyond the campaign
 
 Track IDs remain independent of scenery. Each arrow leads to a new short incident with a changed input. No unrelated track blocks another. Campaign, limited mix sandbox and notebook come first. Later optional daily seeds remain replayable. Interview studio asks for requirements, an estimate, design, fault and self-reviewed trade-off separately from executable checks.
@@ -127,3 +170,15 @@ Track IDs remain independent of scenery. Each arrow leads to a new short inciden
 | Kafka · partition tracks | Choose keys → hot partition → rebalance lag → replay fulfillment | Fix partition count and assignments, change commit timing, measure ordered reads and business effects separately. |
 
 Later combinations include Festival flash sale (capacity, claim, SQL and fulfillment), Late train (weighted routing over stale data), Refund weekend (state, accounting and redelivery) and Expansion week (dependencies, migration and operating budget). Each must identify the first broken invariant and accept alternative correct repairs.
+
+### Future play, with synthetic examples only
+
+These are proposed exercises. The facts behind them and limits of the sources are in [Research](RESEARCH.md). No new activity is available in S0.
+
+| Subject and preparation | Player decision | Success and changed case |
+|---|---|---|
+| Database internals and operations · S1, B1, page vs row | Choose scan or index for a filter, inspect page reads, then restore a backup to a selected log position. | Match the exact rows first. Vary selectivity and cache state. On recovery preserve the last good update and exclude the bad one. |
+| ML systems · fractions, confusion matrix, validation split | Separate training and validation by time, adjust a classifier threshold, compare offline and served feature values, then decide whether to roll back. | Reject leakage. Distinguish changes in features from quality measured on labels. Reconsider the threshold when missed positives become more costly. |
+| RAG · sets, ranks and evidence | Split a synthetic stadium policy into passages. Choose a ranked context, then assemble an answer from claim cards with citations. | Measure retrieval and claim support separately. Remove a necessary passage and require an explicit gap instead of an unsupported answer. |
+| Agentic AI and coordination · B2, B3, typed inputs | Inspect a tool result, recover from timeout and request approval before a simulated refund. Compare single-worker and coordinated plans. | Require valid arguments, completion within budget and zero unapproved or duplicate effects. Repeat after denial or a delayed reply. |
+| Networks and reliability · Q1, Q3, sequence numbers | Follow a segment, inject loss and examine the sender window and acknowledgements alongside the API queue. | Identify where the wait arose. Re-run with a slow DB and no loss to expose a false diagnosis. |

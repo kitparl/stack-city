@@ -2,9 +2,11 @@
 
 Only the lead edits this table. Worker progress arrives at integration. It is not synchronized live.
 
+**Owner scope · Step 2 only, 25 December 2026.** Reuse the existing main, sc/engine and sc/ui worktrees. E1 and U1 require a separate Step 3 assignment.
+
 | Assignment | Owner | Depends on | Actual status | Exit check |
 |---|---|---|---|---|
-| P0 · Research | Lead | Owner start | Delivered with private chapter gaps | Coverage report, documents and first mission evidence |
+| P0 · Research | Lead | Owner start | Rechecked, all private chapters still unverified | Coverage report, documents and three mission designs |
 | S0 · Shared baseline | Lead | P0 | Baseline verified, see checkout check below | Contract, fixtures, tools and isolated branches |
 | E1 · Queue simulation | Engine | S0 | Unstarted | Seven queue cases, invalid routing and deterministic replay |
 | U1 · Controls | UI | S0 | Unstarted | Keyboard-operable flow against shared fixtures, both languages |
@@ -13,7 +15,25 @@ Only the lead edits this table. Worker progress arrives at integration. It is no
 | C1 · Campaign and extension proof | Lead assigns | V1 and owner scope | Unstarted | Four SQL datasets, five schedules, debrief and two extension paths |
 | R1 · Release preparation | Lead | C1 and owner scope | Unstarted | Measured build, exclusion tests, local rollback and runbook only |
 
-## Step 2 · Lead baseline · 25 December 2026
+## Step 2 · Shared foundation update
+
+- [Contract v1](API_CONTRACT.md) covers the typed boundary, seven deterministic samples, English and Roman Hinglish, optional Three.js loader and future module paths. The preview shows static samples only.
+- Clean npm ci with lifecycle scripts disabled, npm run check and npm run test:shared passed on main. Lint, formatting, strict typecheck, 11 tests in 4 files and Vite build passed. Loopback HTML and transformed entry returned HTTP 200. WebGL2 success used a mocked probe and real Three.js constructors. Browser rendering and worker implementations remain untested.
+- Starting point was 4f840dc for all checkouts. After the reviewed local commit verify all three HEADs with git worktree list --porcelain and check each status. Preserve the lead's private library outside Git. Stop after verification.
+- Pre-stage review passed for 22 explicit project files, 151 locked dependencies, unchanged private inputs and both generated output files. See [handoff](HANDOFF.md) for the final checks and remaining limits.
+
+## Phase 0 recheck · Evidence and open decisions
+
+| Area | Current evidence | Outstanding check |
+|---|---|---|
+| [Library and sources](RESEARCH.md) | 4 families, 38 PDF paths, 37 distinct files, 35 provisional title groups. All path and digest pairs unchanged. 85 candidate links agree across two automated checks. | Offline Q1 first, then remaining Q, S and B checks. Four heading-only files and two provisional OCR cases need visual checks. No lesson cites a private chapter. |
+| [Ticket Rush](GAME_DESIGN.md) | Nine skills, prerequisite probes, bilingual feedback, measurable repairs and changed scenarios. | Test with learners, including a keyboard-only path. The five booking schedules remain paper cases. |
+| [Architecture](ARCHITECTURE.md) | Sync S0 contract preserved. Plan covers 3D and list views, versioned modules, local SQL, saves and all owner-supplied VPS properties. | Verify browser binding, asset sizes, devices and static release recovery in their assigned phases. No host checks. |
+| [Roadmap](ROADMAP.md) | Existing main, sc/engine and sc/ui checkouts began this review clean at 4f840dc. Codex engine and Claude Code UI scopes are documented. | No workers started. Future database, ML systems, RAG, agentic AI and engineering packs need separate authorization. |
+
+**Phase 0 handoff.** See the [lead checkpoint](HANDOFF.md) for the source audit and prior verification. The Step 2 update carries the reviewed public documents to both workers. Private materials stay in the lead checkout.
+
+## Historical Step 2 · Lead baseline · 25 December 2026
 
 - Owner authorized S0 only. The [contract](API_CONTRACT.md) defines both worker entry points, commands, seven versioned TR-01 cases, fixture-only mock and file ownership.
 - npm ci with lifecycle scripts disabled passed from the local cache. npm run check passed strict typing, seven tests across three files and the Vite production build. npm run test:shared also passed. Tests cover all seven expected rows, input rejection, freshness, trace samples, DOM startup and Vite file access. No engine, full interface or browser gameplay test yet.

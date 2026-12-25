@@ -15,7 +15,7 @@ npm ci --ignore-scripts --no-fund --no-audit --engine-strict
 npm run check
 ~~~
 
-The lead creates two siblings from the tested main commit under Step 2 authorization. Workers open their own existing sibling, verify the common baseline in the worktree listing and start only their separately authorized assignment. Do not initialize Git, switch another writer's branch, install extra packages, copy the private library or share node_modules across trees. Record a checkpoint before editing. Neither worker changes docs/HANDOFF.md or docs/TASK_BOARD.md.
+The two sibling checkouts already exist. Before Step 3, confirm main, sc/engine and sc/ui share the tested baseline. Start only the role the owner assigns. Do not initialize Git, switch another writer's branch, install extra packages, copy the private library or share node_modules across trees. Record a checkpoint before editing. Neither worker changes docs/HANDOFF.md or docs/TASK_BOARD.md.
 
 | Checkout and role | Owned paths | Required worker exports and checks |
 |---|---|---|
@@ -25,18 +25,22 @@ The lead creates two siblings from the tested main commit under Step 2 authoriza
 
 The worker directories and notes are deliberately absent until their owners create them. Worker test commands target their future suites and will report no tests on S0. Use tests/**/*.test.ts or .test.tsx. Vitest defaults to Node. UI DOM tests start with the jsdom environment directive shown in tests/shared/mount.test.tsx. Keyboard and locale tests belong in U1. Run npm run dev for the loopback development server, using the URL Vite prints. No server needs to stay running.
 
-- npm run typecheck runs strict TypeScript without emit. npm test runs all existing suites. npm run build produces ignored dist from src/index.html. npm run check runs these three in sequence.
+- npm run check runs lint, format:check, strict typecheck, all tests and the Vite build. npm run test:shared runs only shared tests. npm run build writes ignored dist from src/index.html.
+- Biome treats lint warnings as failures. npm run format writes configured inputs. Workers must scope formatting to their own existing paths, for example `npm run format -- src/engine tests/engine` or `npm run format -- src/ui tests/ui`. Never bulk-format another role's files.
 - src/main.tsx is lead-owned. It discovers exactly ./ui/index.tsx at build time. In S0 it mounts a fixture-only notice. In U1 the named Workbench receives mockRun through its runScenario prop. U1 must display a persistent simulated-fixture label in both languages. Only I1 injects the real runScenario after local review and removes the mock from the playable route.
 - The engine must work without React or fixture imports. E1 tests can import the fixtures as oracles. UI code must not import src/engine. If a shared change is necessary, record the smallest request in the worker note. Continue independent work and coordinate a reviewed baseline update with the lead.
 
 ## Exact shared exports
 
-Use relative imports. Both worker entry files can import from ../core/tr01/contract and ../core/tr01/fixtures. From tests/engine or tests/ui use ../../src/core/tr01/contract or ../../src/core/tr01/fixtures. No default exports or path aliases.
+Use relative imports. Both worker entries use ../core/tr01/contract. Only U1 and tests may consume fixtures. E1 implementation must remain independent. From tests/engine or tests/ui use ../../src/core/tr01/contract or ../../src/core/tr01/fixtures. No default exports or path aliases.
 
 | Module | Runtime names | Type names |
 |---|---|---|
 | src/core/tr01/contract.ts | RULES, costOf, specSchema, commandSchema, traceSchema, frameSchema, runSchema | Upgrade, RunSpec, ControlCommand, TraceEvent, Frame, RunResult, RunScenario, WorkbenchProps |
 | src/core/tr01/fixtures.ts | fixtures, fixtureSchema, mockRun | Fixture |
+| src/core/tr01/messages.ts | previewMessages | — |
+| src/platform/locale.ts | locales, isLocale | Locale, Localized<T> |
+| src/platform/three.ts | loadThree | — |
 
 Schemas are strict Zod objects or unions. Use safeParse for external drafts and show localized validation issues. Use parse at a trusted boundary that must reject malformed data. Inputs and outputs are plain serializable values. Treat fixture exports and specs as read-only. Never mutate a caller's design.
 
@@ -45,10 +49,23 @@ import type { RunScenario } from '../core/tr01/contract'
 import { fixtures, mockRun } from '../core/tr01/fixtures'
 
 const adapter: RunScenario = mockRun
-const warm = fixtures.find(f => f.id === 'warm')!
+const warm = fixtures.find(f => f.id === 'warm')
+if (!warm) throw new Error('Missing warm fixture')
 const preview = adapter(warm.run.spec)
-const finalFrame = preview.frames.at(-1)!
+const finalFrame = preview.frames.at(-1)
 ~~~
+
+### Localization and rendering
+
+- Validate unknown input with isLocale. The IDs are `en` and `hi-Latn` (Roman Hinglish). Localized<T> requires matching catalog shapes. Use `previewMessages[locale].notice(fixtures.length)` for a count-aware notice. Other keys match fixture.unavailable and the four design errors below.
+- The mount shows both languages until U1 supplies Workbench. U1 owns its own labels under content/ui and the future switch. Reformat the same observations on language changes. Preserve command history, draft, pin, cursor and budget. Keep identifiers, commands and metrics stable. No preference storage yet.
+- A future view can await loadThree() on demand. It resolves to null if WebGL2 is unavailable or to Scene, OrthographicCamera and WebGLRenderer constructors. Retain HTML controls and allow retry on a rejected import, renderer failure or context loss. The caller owns renderer disposal and scene cleanup. S0 never requests Three.js from the entry. No 3D work is required for U1.
+
+### Future module extension
+
+Keep TR-01 v1 stable. Reuse an existing adapter for a data-only exercise with reviewed fixtures, positive and negative tests and both languages. New inputs outside v1 require a versioned schema. A new mechanic adds a trusted adapter with validation, observations, replay, evaluator, accessible workbench and migrations. Keep persistence and skill IDs independent of the scene. Introduce bounded build-time discovery and lazy imports when a second module is needed. Do not evaluate scripts embedded in content.
+
+See [architecture](ARCHITECTURE.md) for the content-only and Page hunt extension checks. The current entry discovers only the U1 export. There is no general pack loader or save format yet.
 
 ### Input and control semantics
 
@@ -86,6 +103,6 @@ Each Fixture contains fixtureVersion 1, id, commands, expected and run. commands
 
 ## Dependency and privacy notes
 
-Pinned npm versions and integrity hashes are in package-lock.json. Direct packages are MIT except TypeScript (Apache-2.0). Compatibility references include [Vite](https://vite.dev/guide/), [Vitest](https://vitest.dev/guide/), [React TypeScript](https://react.dev/learn/typescript), [TypeScript strict](https://www.typescriptlang.org/tsconfig/strict.html) and [Zod](https://zod.dev/). Keep the lockfile lead-owned. jsdom supports local DOM checks. Real browser acceptance remains a later task.
+Pinned npm versions and integrity hashes are in package-lock.json. Direct packages are MIT except TypeScript (Apache-2.0) and Biome (MIT or Apache-2.0). Compatibility references include [Vite](https://vite.dev/guide/), [Vitest](https://vitest.dev/guide/), [React TypeScript](https://react.dev/learn/typescript), [TypeScript strict](https://www.typescriptlang.org/tsconfig/strict.html), [Zod](https://zod.dev/), [Biome](https://biomejs.dev/reference/configuration/) and [Three.js WebGL](https://threejs.org/docs/pages/WebGL.html). Keep the lockfile lead-owned. jsdom supports local DOM checks. Real browser acceptance remains a later task.
 
 Vite uses src as its root, disables publicDir, restricts development file access and writes dist outside src. Use only public application inputs. No books, extracts, secrets, private notes, credentials, builds or local dependency trees belong in Git or in worker materials. The shared boundary smoke test uses synthetic paths. Deployment and a full release audit remain outside this assignment.

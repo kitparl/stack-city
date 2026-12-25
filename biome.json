@@ -1,0 +1,20 @@
+{
+  "files": {
+    "includes": [
+      "src/**",
+      "tests/**",
+      "content/ui/**",
+      "*.config.ts",
+      "biome.json",
+      "package.json",
+      "tsconfig.json",
+      "!!**/private-books",
+      "!!**/.private-research",
+      "!!**/node_modules",
+      "!!**/dist"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" } },
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } }
+}

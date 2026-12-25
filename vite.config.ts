@@ -5,14 +5,22 @@ const path = (name: string) => fileURLToPath(new URL(name, import.meta.url))
 
 export default defineConfig({
   root: path('src'),
+  envDir: false,
   publicDir: false,
   server: {
     host: '127.0.0.1',
     fs: {
       strict: true,
       allow: ['src', 'content/ui', 'node_modules'].map(path),
-      deny: ['**/.env*', '**/.git/**', '**/*.{pem,key}', '**/*.[pP][dD][fF]',
-        '**/private-books/**', '**/.private-research/**'],
+      deny: [
+        '**/.env*',
+        '**/.git/**',
+        '**/.npmrc',
+        '**/*.{pem,key,p12,pfx}',
+        '**/*.[pP][dD][fF]',
+        '**/private-books/**',
+        '**/.private-research/**',
+      ],
     },
   },
   build: { outDir: path('dist'), emptyOutDir: true },
