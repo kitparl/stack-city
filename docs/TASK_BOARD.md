@@ -2,7 +2,7 @@
 
 Only the lead edits this table. Worker progress arrives at integration. It is not synchronized live.
 
-**Owner scope · V1 only, 25 December 2026.** Phase 2 on main. Stop after Phase 2. The owner committed and pushed it at 9ef7225. No deployment. Both worker branches and worktrees remain intact.
+**Owner scope · Phase 3 only, 25 December 2026.** Ticket Rush verified locally on main. Stop after C1. Both worker branches and worktrees remain intact. No deployment.
 
 | Assignment | Owner | Depends on | Actual status | Exit check |
 |---|---|---|---|---|
@@ -12,8 +12,14 @@ Only the lead edits this table. Worker progress arrives at integration. It is no
 | U1 · Controls | UI | S0 | [Complete](UI_PROGRESS.md) at 6d596cd | Keyboard-operable flow against shared fixtures, both languages |
 | I1 · Integration | Lead | E1 + U1 | Verified locally on main | Controls drive real engine and tests pass |
 | V1 · Stadium | Lead · Claude Code | I1 | Verified and committed on main at 9ef7225 | 3D and accessible views share one engine |
-| C1 · Campaign and extension proof | Lead assigns | V1 and owner scope | Unstarted | Four SQL datasets, five schedules, debrief and two extension paths |
+| C1 · Campaign and extension proof | Codex lead | V1 and owner scope | Verified locally on main, final fixes pending commit | Four SQL datasets plus transfer, five schedules plus transfer, debrief and two extension paths |
 | R1 · Release preparation | Lead | C1 and owner scope | Unstarted | Measured build, exclusion tests, local rollback and runbook only |
+
+## C1 verification
+
+- Run `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`. Use the mission picker or open [TR-02](http://127.0.0.1:5173/#TR-02), [TR-03](http://127.0.0.1:5173/#TR-03) or the [debrief](http://127.0.0.1:5173/#Report). Recheck three saved repairs and their causes to light the stadium.
+- `npm run check` passed 217 tests in 24 files, lint, formatting, types and production build. The browser walkthrough, test-only extension evidence, externally created commits and remaining device checks are in the [handoff](HANDOFF.md). See [authoring](AUTHORING.md) for the two pack paths.
+- Phase 4 remains unstarted. No push or deployment by this lead.
 
 ## V1 verification
 

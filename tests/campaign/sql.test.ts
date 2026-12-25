@@ -1,13 +1,11 @@
 import init from '@sqlite.org/sqlite-wasm'
 import { expect, it } from 'vitest'
-import { missing, difference, expected } from '../../src/modules/sql/data'
+import { missing, difference, expected, exerciseSchema } from '../../src/modules/sql/data'
 import { execute } from '../../src/modules/sql/execute'
-const api = await in
 import extra from './fixtures/extra.json'
-import { exerciseSchema } from '../../src/modules/sql/data'
 import { grade } from '../../src/modules/sql/record'
 
-it()
+const api = await init()
 const sets = [...missing.cases, missing.transfer]
 const run = (sql: string) => execute(api, { sql, sets })
 const good = `SELECT t.id, t.seat FROM tickets t WHERE t.status='confirmed'
@@ -101,20 +99,40 @@ it('runs a separate JSON-only exercise with the unchanged SQLite evaluator', () 
   expect(result.tables.map((t) => t.rows)).toEqual([[[42, 'E3']], [[7, 'X7']]])
   expect(grade(inputs, result.tables)).toBe(true)
 })
-it('bounds bytes independently of character count and row count',()=>{
- expect(run(`select 1 /*${'अ'.repeat(3000)}*/`)).toMatchObject({ok:false,error:{code:'limit'}})
- expect(run(`select '${'a'.repeat(2000)}' from tickets t, tickets u`)).toMatchObject({ok:false,error:{code:'limit'}})
- expect(run("with recursive cnt(x) as (values(1) union all select x+1 from cnt where x<3) select * from cnt")).toMatchObject({ok:false,error:{code:'restricted'}})
- expect(run(good).ok).toBe(true)
+it('bounds bytes independently of character count and row count', () => {
+  expect(run(`select 1 /*${'अ'.repeat(3000)}*/`)).toMatchObject({
+    ok: false,
+    error: { code: 'limit' },
+  })
+  expect(run(`select '${'a'.repeat(2000)}' from tickets t, tickets u`)).toMatchObject({
+    ok: false,
+    error: { code: 'limit' },
+  })
+  expect(
+    run(
+      'with recursive cnt(x) as (values(1) union all select x+1 from cnt where x<3) select * from cnt',
+    ),
+  ).toMatchObject({ ok: false, error: { code: 'restricted' } })
+  expect(run(good).ok).toBe(true)
 })
-it('diagnoses the failing ordered row including duplicates, types and the empty result',()=>{
- const base=sets[0],empty=sets[3]
- if(!base||!empty)throw Error('missing scenarios')
- const columns=['id','seat']
- const rows=expected(base).map(([id,seat])=>[id,seat])
- expect(difference(base,{columns,rows:[[103,'B12'],...rows]})).toEqual({kind:'duplicate',index:1})
- expect(difference(base,{columns,rows:[...rows].reverse()})).toEqual({kind:'order',index:0})
- expect(difference(base,{columns,rows:rows.slice(0,1)})).toEqual({kind:'missing',index:1})
- expect(difference(base,{columns,rows:[['103','B12']]})).toEqual({kind:'extra',index:0})
- expect(difference(empty,{columns:[],rows:[]})).toEqual({kind:'headers',index:0})
+it('diagnoses the failing ordered row including duplicates, types and the empty result', () => {
+  const base = sets[0],
+    empty = sets[3]
+  if (!base || !empty) throw Error('missing scenarios')
+  const columns = ['id', 'seat']
+  const rows = expected(base).map(([id, seat]) => [id, seat])
+  expect(difference(base, { columns, rows: [[103, 'B12'], ...rows] })).toEqual({
+    kind: 'duplicate',
+    index: 1,
+  })
+  expect(difference(base, { columns, rows: [...rows].reverse() })).toEqual({
+    kind: 'order',
+    index: 0,
+  })
+  expect(difference(base, { columns, rows: rows.slice(0, 1) })).toEqual({
+    kind: 'missing',
+    index: 1,
+  })
+  expect(difference(base, { columns, rows: [['103', 'B12']] })).toEqual({ kind: 'extra', index: 0 })
+  expect(difference(empty, { columns: [], rows: [] })).toEqual({ kind: 'headers', index: 0 })
 })
