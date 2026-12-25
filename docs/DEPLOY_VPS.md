@@ -2,7 +2,32 @@
 
 **Abhi sirf local rehearsal hui hai.** VPS par login, upload, DNS, firewall, certificate, config reload aur release switch ke liye owner ki explicit approval chahiye. Neeche pehla section laptop par hai. Baaki sections future operator ke liye hain.
 
-India data center mein KVM Linux VPS, 4 GB RAM, 2 vCPU, 80 GB NVMe SSD, 600 GB bandwidth allowance, 1 Gbps port, dedicated IPv4, full root access aur free SSL option owner ne bataye hain. OS version, domain, TLS issuer, billing window, actual free resources aur doosri sites unknown hain. Browser SQLite, rendering aur simulation sambhalta hai. Server ko sirf static files deni hain. Existing web server reuse karein. Naye dedicated host par ek Caddy process kaafi hai. Build laptop par karein.
+India data center mein KVM Linux VPS, 4 GB RAM, 2 vCPU, 80 GB NVMe SSD, 600 GB bandwidth allowance, 1 Gbps port, dedicated IPv4, full root access aur free SSL option owner ne bataye hain. Target https://game.bhosdike.tech/ hai. OS version, DNS, TLS issuer, billing window, actual free resources aur doosri sites unknown hain. Browser SQLite, rendering aur simulation sambhalta hai. Server ko sirf static files deni hain. Existing web server reuse karein. Naye dedicated host par ek Caddy process kaafi hai. Build laptop par karein.
+
+## Laptop se game.bhosdike.tech ka deploy command
+
+Project root mein `bash deploy.sh prompt` ek complete Claude prompt print karta hai. Mac par `bash deploy.sh prompt | pbcopy` chalakar VPS wale Claude mein paste karein. Ismein [reviewed config](../deploy/Caddyfile) ka domain aur paths ke saath poora block hai. Claude se config, permissions, certificate aur backup verify karayein. Website pehli release tak 404 de sakti hai.
+
+Laptop ke Bash mein `~/.bashrc` mein ye lines add karein. SSH alias ya non-root username aur verified host set karein. Custom SSH port ke liye SSH config use karein ya STACK_CITY_PORT export karein. Host key fingerprint independently match karke known_hosts aur SSH key login pehle set up karein. Password ya key ka content startup file mein mat rakhein.
+
+```bash
+export STACK_CITY_SSH='DEPLOY_USER@VPS_HOST'
+source "$HOME/Documents/personal/stack-city/deploy.sh"
+```
+
+Zsh mein `~/.zshrc` ke liye export same hai. Source line ki jagah ye wrapper use karein.
+
+```sh
+deploy_stack_city() {
+    bash "$HOME/Documents/personal/stack-city/deploy.sh" "$@"
+}
+```
+
+Nayi shell mein `deploy_stack_city check` se local release aur checksum verify karein. Ismein SSH nahi chalta. [README](../README.md) wale dependencies aur populated npm cache required hain. `python3 -B -m unittest tools.test_deploy` isolated transport tests chalata hai.
+
+**Sirf publish karne ka decision lene ke baad** `deploy_stack_city deploy` chalayein. Command current working tree se fresh verified release banata hai. Pehle pending source edits review karein. SCP se sirf archive aur site.py private incoming mein jaate hain. SSH par activation script lock lekar checksums verify karti hai. Atomic switch ke baad origin par TLS, HTML, SQL worker aur WASM check hote hain. Failure par previous link restore hota hai. First activation fail ho toh uska link hata diya jata hai. Interrupted transfers ya failed attempts ke private incoming folders review karein. Retained releases aur shared assets ko in-place edit na karein.
+
+Update ke baad previous ID ke saath rollback command print hota hai. Zaroorat par `deploy_stack_city rollback stack-city-<previous-id>` mein poora actual ID use karein. Browser se public URL aur section 5 ke smoke checks alag verify karein. Script DNS, public proxy, Caddy config ya service reload handle nahi karti. Neeche manual staging alternate procedure hai. Dono methods ek hi release par saath mat chalayein.
 
 ## 1. Laptop par approved artifact verify karein
 
