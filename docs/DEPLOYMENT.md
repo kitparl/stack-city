@@ -34,12 +34,12 @@ Pehli deploy se pehle `dist/` nahi hota, isliye tab tak site 404 degi. DNS ka A 
 Script ye karti hai:
 
 1. Lock leti hai, taaki do deploy saath na chalein. Checkout `main` par aur clean hona chahiye.
-2. `git fetch` aur `git pull --ff-only` karti hai. Pull mein `deploy.sh` khud badli ho toh naya version dobara chalati hai.
-3. nvm load karke `.nvmrc` ka Node chunti hai, phir `npm ci` aur `npm run build` chalati hai. Build `dist.next/` mein banta hai. Build fail ho ya usmein dotfile, `.env`, `SHA256SUMS`, source map, PDF ya symlink ho, toh live `dist/` ko haath nahi lagta.
-4. `dist.next/` ko `dist/` se swap karti hai. coreutils 9.5+ par ye ek atomic rename hai, purane mv par teen renames. Pichla build `dist.previous/` mein rehta hai.
+2. `git pull --ff-only` karti hai, phir apna latest version chalati hai.
+3. nvm load karke `.nvmrc` ka Node chunti hai, phir `npm ci` aur `npm run build` chalati hai. Build `dist.next/` mein banta hai. Build fail ho ya usmein dotfile, `.env`, source map, PDF ya symlink ho, toh live `dist/` ko haath nahi lagta.
+4. `dist.next/` ko `dist/` se swap karti hai. Pichla build `dist.previous/` mein rehta hai.
 5. `https://game.bhosdike.tech/` se HTML, SQL worker JS aur `.wasm` fetch karke local files se compare karti hai. Certificate verification on rehti hai. `.wasm` ka Content-Type `application/wasm` hona chahiye. Check fail ho toh pichla build apne aap wapas lag jaata hai.
 
-Same commit pehle se live ho toh script kuch nahi karti. `--force` se dobara build hota hai.
+Same commit pehle se live ho toh script kuch nahi karti.
 
 Log `/opt/projects/deploy-stack-city.log` mein hai. Live verified commit `/opt/projects/deploy-stack-city.last-good` mein aur `dist.previous/` ka commit `/opt/projects/deploy-stack-city.previous` mein hai.
 
