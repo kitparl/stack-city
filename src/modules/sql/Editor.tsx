@@ -1,6 +1,8 @@
-import { Practice } from './Practice'
 import { useEffect, useRef, useState } from 'react'
+import { Hints, Route } from '../../campaign/parts'
 import type { PanelProps } from '../../campaign/registry'
+import type { Tone } from '../../world/city3d/stand'
+import { Stand } from '../../world/Stand'
 import { submit } from './client'
 import {
   type Answer,
@@ -11,6 +13,7 @@ import {
   type Issue,
   type Table,
 } from './data'
+import { Practice } from './Practice'
 import { freshSQL, grade, sqlRecord, type SqlRecord } from './record'
 
 const example = `SELECT t.id, t.seat
@@ -58,6 +61,9 @@ function Grid({ columns, rows }: Table) {
   )
 }
 
+/** Moves focus once, when the element appears. */
+const focusOnce = (node: HTMLElement | null) => node?.focus()
+
 function schema(data: Dataset) {
   return {
     tickets: { columns: ['id', 'seat', 'status'], rows: data.tickets },
@@ -73,6 +79,8 @@ export default function Editor({
   record,
   update,
   exercise,
+  onward,
+  still = false,
 }: PanelProps & { exercise: Exercise }) {
   const t = (en: string, hi: string) => (locale === 'en' ? en : hi)
   const r = record === undefined ? freshSQL : sqlRecord.parse(record)
@@ -88,10 +96,13 @@ export default function Editor({
   const [practice, learn] = useState(false)
   const trace = useRef<HTMLHeadingElement>(null)
   const [guide, setGuide] = useState(false)
+  // Tables start open where there is room beside the editor.
+  const [roomy] = useState(() => !window.matchMedia?.('(max-width: 800px)').matches)
   const [history, remember] = useState<string[]>([])
   const [full, expand] = useState(false)
   const controller = useRef<AbortController | null>(null)
   const area = useRef<HTMLTextAreaElement>(null)
+  const story = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     if (!full) return
     const panel = area.current?.closest('section')
@@ -109,7 +120,6 @@ export default function Editor({
     }
   }, [full])
   const dataset = sets[index] ?? exercise.transfer
-  const details = dataset.tickets.find((t) => t[0] === selected) ?? dataset.tickets[0]
   const result = answer?.ok ? answer.tables[index] : null
   const mismatch = result ? difference(dataset, result) : null
   const wanted = expected(dataset)
@@ -121,6 +131,8 @@ export default function Editor({
         : wrong?.[0]
       : null
   const counter = dataset.tickets.find(([id]) => id === cause)
+  // After a run the first wrong ticket opens by itself.
+  const details = dataset.tickets.find(([id]) => id === selected) ?? counter ?? dataset.tickets[0]
   const resetOutput = () => {
     setAnswer(null)
     setIndex(0)
@@ -139,6 +151,8 @@ export default function Editor({
     setGuide(false)
     learn(false)
     change({ mode: challenge ? 'mission' : 'transfer' })
+    // The button that was pressed is gone, and the new story explains what changed.
+    story.current?.focus()
   }
   const run = async () => {
     if (busy || !sql.trim()) return
@@ -190,20 +204,33 @@ export default function Editor({
     single: t('Enter exactly one SELECT.', 'Sirf ek SELECT likho.'),
     timeout: t(
       'Time limit reached. Narrow your query and retry.',
-      'Samay khatam. Query chhoti karke fir chalao.',
+      'Samay khatam. Query chhoti karke phir chalao.',
     ),
     cancelled: t('Stopped. Your draft is safe.', 'Rok diya. Draft safe hai.'),
     unavailable: t(
       'SQLite could not start. Retry to open a fresh worker.',
-      'SQLite nahi chala. Naya worker shuru karne ke liye fir chalao.',
+      'SQLite nahi chala. Naya worker shuru karne ke liye phir chalao.',
     ),
   }
-  const issues = {
-    headers: t('Project exactly id, then seat.', 'Pehle id, fir seat chuno.'),
-    extra: t('Unexpected row', 'Extra row'),
-    missing: t('Missing row', 'Row nahi mili'),
-    order: t('Wrong order', 'Order galat hai'),
-    duplicate: t('Repeated row', 'Row dobara aayi'),
+  const name = counter ? `${counter[1]} (#${counter[0]})` : t('This row', 'Ye row')
+  const problems = {
+    headers: t(
+      'Return exactly two columns: id, then seat.',
+      'Sirf do columns lao: pehle id, phir seat.',
+    ),
+    extra: t(
+      `${name} should not be in your answer.`,
+      `${name} tumhare jawab mein nahi honi chahiye.`,
+    ),
+    missing: t(`${name} is missing from your answer.`, `${name} tumhare jawab mein nahi hai.`),
+    order: t(
+      'Right tickets, wrong order. Sort by id, lowest first.',
+      'Tickets sahi hain, order galat. Chhoti id se badi id tak lagao.',
+    ),
+    duplicate: t(
+      `${name} appears more than once. Return each ticket once.`,
+      `${name} ek se zyada baar hai. Har ticket ek hi baar lao.`,
+    ),
   }
   const seen = answer?.ok
     ? answer.tables.filter((v, i) => {
@@ -215,46 +242,257 @@ export default function Editor({
     setGuide(true)
     change({ guided: true })
   }
-  const seatFor = (id: number, seat: string) =>
-    result?.rows.filter((row) => row[0] === id && row[1] === seat).length ?? 0
+  const seats = dataset.tickets.map(([id, seat]) => {
+    const hits = result?.rows.filter((row) => row[0] === id && row[1] === seat).length ?? 0
+    const due = wanted.some((row) => row[0] === id)
+    const tone: Tone = !result
+      ? 'idle'
+      : hits > 1 || (hits && !due)
+        ? 'wrong'
+        : hits
+          ? 'lit'
+          : due
+            ? 'gap'
+            : 'idle'
+    return { id, key: seat, hits, tone, chosen: id === details?.[0] }
+  })
+  const verdicts: Partial<Record<Tone, string>> = {
+    lit: t('✓ right', '✓ sahi'),
+    wrong: t('× should not be here', '× nahi aana chahiye'),
+    gap: t('? missing', '? gayab'),
+  }
   const timeline = dataset.notices.flatMap(([id, value], i) =>
     id === details?.[0] ? [{ id: i + 1, value }] : [],
   )
+  // Hints name real seats from the first list, whichever pack is open.
+  const [start = dataset] = exercise.cases
+  const results = (id: number) => start.notices.filter((n) => n[0] === id).map((n) => n[1])
+  const confirmed = start.tickets.filter((ticket) => ticket[2] === 'confirmed')
+  const mixed =
+    confirmed.find(([id]) => results(id).includes('failed') && results(id).includes('sent'))?.[1] ??
+    t('a ticket with several tries', 'kai tries wala ticket')
+  const silent =
+    confirmed.find(([id]) => !results(id).length)?.[1] ??
+    t('a ticket with no tries', 'bina try wala ticket')
   const pin = r.pin
   const pinned =
     pin &&
     pin.challenge === challenge &&
     sets[pin.dataset]?.tickets.find(([id]) => id === pin.ticket)
   const tested = !!answer?.ok
+  const passed = tested && seen === sets.length
+  const listName = (i: number) =>
+    challenge && i === 0
+      ? t('New list', 'Nayi list')
+      : `${t('List', 'List')} ${i + 1 - Number(challenge)}`
   return (
     <>
-      <div className="brief-line">
-        <p>
-          {t(
-            'Find confirmed tickets with no successful send. Return id and seat once per ticket, ordered by ascending id.',
-            'Confirmed tickets dhoondo jinka ek bhi send successful nahi hua. Har ticket ka id aur seat ek baar, id ke badhte order mein lao.',
-          )}
-        </p>
-        <button
-          type="button"
-          disabled={busy || !r.solved}
-          aria-pressed={challenge}
-          onClick={switchMode}
-        >
-          {challenge
-            ? t('Back to mission', 'Mission par lauto')
-            : t('Independent challenge', 'Khud karke dekho')}
-        </button>
-      </div>
-      {challenge && (
-        <p className="callout">
-          {t(
-            'New gate, blank draft. Solve it without a worked answer. The original checks still apply.',
-            'Naya gate, khaali editor. Bina solution dekhe karo. Purane checks bhi lagenge.',
-          )}
-        </p>
+      <p className="story" ref={story} tabIndex={-1}>
+        {challenge
+          ? t(
+              'Another gate, a new ticket list and an empty editor. Write the query yourself. It must also work on the earlier lists.',
+              'Doosra gate, nayi ticket list aur khaali editor. Query khud likho. Purani lists par bhi chalni chahiye.',
+            )
+          : t(
+              'Fans with confirmed tickets are stuck at the gate because no pass was ever sent to them. Find those tickets.',
+              'Confirmed ticket wale fans gate par atke hain, kyunki unhe pass bheja hi nahi gaya. Woh tickets dhoondo.',
+            )}
+      </p>
+      <p className="ask">
+        {t(
+          'Your query should return id and seat for every confirmed ticket that has no “sent” notification. One row per ticket, lowest id first.',
+          'Query har us confirmed ticket ka id aur seat laaye jiska ek bhi “sent” notification nahi hai. Har ticket ek baar, chhoti id pehle.',
+        )}
+      </p>
+      <Route
+        label={t('Mission steps', 'Mission ke steps')}
+        steps={[
+          {
+            text: t(
+              'Run the first query and see who lights up',
+              'Pehli query chalao, dekho kaunsi seats jalti hain',
+            ),
+            done: r.attempts > 0,
+          },
+          {
+            text: t(
+              `Fix it until all ${exercise.cases.length} lists match`,
+              `Theek karo jab tak ${exercise.cases.length} lists sahi na ho jaayein`,
+            ),
+            done: !!r.solved,
+          },
+          {
+            text: t('Solve a new list on your own', 'Nayi list khud solve karo'),
+            done: !!r.transfer,
+          },
+        ]}
+      />
+      {(challenge || r.solved) && (
+        <div className="actions mode">
+          <button
+            type="button"
+            className={challenge ? undefined : 'primary'}
+            disabled={busy}
+            onClick={switchMode}
+          >
+            {challenge
+              ? t('Back to the first lists', 'Pehli lists par lauto')
+              : r.transfer
+                ? t('Replay the challenge', 'Challenge dobara khelo')
+                : t('Start the challenge', 'Challenge shuru karo')}
+          </button>
+          {r.transfer && onward?.(locale)}
+        </div>
       )}
-      <div className="mission-grid">
+      <div className="mission-grid sql">
+        <div className="stack">
+          <section className="card">
+            <div className="row">
+              <h2>{t('The stand', 'Stadium ka stand')}</h2>
+              <strong>{listName(index)}</strong>
+            </div>
+            <Stand
+              still={still}
+              model={{
+                seats,
+                fans: [],
+                slips: [],
+                flight: null,
+                dark: false,
+                score: tested ? seen : null,
+                outOf: sets.length,
+                won: passed && challenge,
+              }}
+            >
+              {(spot) =>
+                seats.map((seat) => (
+                  <button
+                    type="button"
+                    key={seat.id}
+                    className="stand-tag"
+                    data-tone={seat.tone}
+                    aria-pressed={seat.chosen}
+                    style={spot(seat.key)}
+                    onClick={() => pick(seat.id)}
+                  >
+                    {seat.key}
+                    {seat.hits > 1 && ` ×${seat.hits}`}
+                    <small>
+                      #{seat.id}
+                      <span className="sr-only"> {verdicts[seat.tone]}</span>
+                    </small>
+                  </button>
+                ))
+              }
+            </Stand>
+            <p className="quiet key">
+              {result ? (
+                <>
+                  <span data-tone="lit">{verdicts.lit}</span>
+                  <span data-tone="wrong">{verdicts.wrong}</span>
+                  <span data-tone="gap">{verdicts.gap}</span>
+                </>
+              ) : (
+                t(
+                  'Choose a seat to read its ticket and what was sent.',
+                  'Seat chuno aur dekho uska ticket aur kya bheja gaya.',
+                )
+              )}
+            </p>
+            {details && (
+              <div className="ticket">
+                <h3 tabIndex={-1} ref={trace}>
+                  {details[1]} · #{details[0]} · {details[2]}
+                </h3>
+                {timeline.length
+                  ? timeline.map((n) => (
+                      <span key={n.id} className="stamp" data-sent={n.value === 'sent'}>
+                        #{n.id} {n.value ?? 'NULL'}
+                      </span>
+                    ))
+                  : t(
+                      'No notification rows at all. An INNER JOIN would drop this ticket.',
+                      'Koi notification row nahi. INNER JOIN se ye ticket hat jayegi.',
+                    )}
+                {result && (
+                  <p className="verdict">
+                    {details[2] !== 'confirmed'
+                      ? t('Only confirmed tickets qualify.', 'Sirf confirmed tickets chahiye.')
+                      : timeline.some((n) => n.value === 'sent')
+                        ? t(
+                            'A sent row rules this out, even if another attempt failed.',
+                            'Ek sent kaafi hai. Failed attempt ho tab bhi ise hatao.',
+                          )
+                        : t(
+                            'No successful send. Include this ticket exactly once.',
+                            'Koi send successful nahi. Ticket ko ek hi baar rakho.',
+                          )}
+                  </p>
+                )}
+                <div className="actions">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      change({ pin: { ticket: details[0], dataset: index, challenge } })
+                    }
+                  >
+                    {t('Pin this ticket', 'Ye ticket pin karo')}
+                  </button>
+                  {pin && pinned && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setIndex(pin.dataset)
+                        pick(pin.ticket)
+                        trace.current?.focus()
+                      }}
+                    >
+                      {t('Revisit', 'Phir dekho')} · #{pin.ticket}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+            <details open={roomy}>
+              <summary>{t('See the two tables', 'Dono tables dekho')}</summary>
+              <div className="actions">
+                {(['tickets', 'notifications'] as const).map((k) => (
+                  <button
+                    type="button"
+                    key={k}
+                    aria-pressed={table === k}
+                    onClick={() => browse(k)}
+                  >
+                    {k}
+                  </button>
+                ))}
+              </div>
+              <p className="quiet">
+                {table === 'tickets'
+                  ? 'id INTEGER PK · seat TEXT · status TEXT'
+                  : 'id INTEGER PK · ticket_id INTEGER? → tickets.id · result TEXT?'}
+              </p>
+              <Grid {...schema(dataset)[table]} />
+              <details>
+                <summary>{t('What do the statuses mean?', 'Status ka kya matlab hai?')}</summary>
+                <p>
+                  {t(
+                    'confirmed reserves a seat. pending awaits a decision. cancelled releases it. Only confirmed tickets qualify. failed describes one unsuccessful attempt. NULL means unknown.',
+                    'confirmed se seat pakki hai. pending mein faisla baaki hai. cancelled se seat chhoot gayi. Sirf confirmed chuno. failed ek koshish ka result hai. NULL ka matlab pata nahi.',
+                  )}
+                </p>
+              </details>
+              <p className="quiet">
+                {t(
+                  'sent records a successful send, not receipt. A ? marks a nullable column.',
+                  'sent se send ka pata chalta hai, receipt ka nahi. ? wale column mein NULL aa sakta hai.',
+                )}
+              </p>
+            </details>
+          </section>
+        </div>
         <div className="stack">
           <section className={full ? 'card expanded' : 'card'}>
             <div className="row">
@@ -350,35 +588,79 @@ export default function Editor({
                 </p>
               )}
               {tested && (
-                <p className={seen === sets.length ? 'won' : 'reason'}>
-                  {seen} / {sets.length} {t('datasets matched', 'datasets sahi')} · SQLite{' '}
-                  {answer.version}{' '}
-                  {seen === sets.length &&
-                    (challenge
-                      ? t('· Transfer passed', '· Naya test pass')
-                      : t('· Try the independent challenge', '· Ab khud karke dekho'))}
+                <p className={passed ? 'won' : 'reason'}>
+                  {seen} / {sets.length} {t('lists correct', 'lists sahi')}
+                  {'. '}
+                  {passed
+                    ? challenge
+                      ? t(
+                          'Your own query found every missing pass on the new list too.',
+                          'Tumhari query ne nayi list ke bhi saare gayab passes dhoondh liye.',
+                        )
+                      : t(
+                          'Every missing pass found. Now try a new list without help.',
+                          'Saare gayab passes mil gaye. Ab nayi list bina madad ke karo.',
+                        )
+                    : `${listName(index)}: ${mismatch ? problems[mismatch.kind] : ''}`}
                 </p>
               )}
             </div>
-            <details>
-              <summary>{t('Local SQLite limits', 'Local SQLite ki limits')}</summary>
-              <p>
-                {t(
-                  'One read-only SELECT. Use tickets, notifications and basic aggregates or text functions. No writes, extensions, external files, parameters or recursive queries.',
-                  'Ek read-only SELECT. tickets, notifications aur aam aggregate ya text functions use karo. Writes, extensions, files, parameters aur recursive queries band hain.',
+            {passed && (
+              <div className="actions">
+                {challenge ? (
+                  onward?.(locale)
+                ) : (
+                  <button type="button" className="primary" onClick={switchMode}>
+                    {r.transfer
+                      ? t('Replay the challenge', 'Challenge dobara khelo')
+                      : t('Start the challenge', 'Challenge shuru karo')}
+                  </button>
                 )}
-              </p>
-              <p>
-                8 KiB SQL · 16 {t('columns', 'columns')} · 256 rows · 64 KiB output · 100k VM steps
-                / dataset · 2 s
-              </p>
-            </details>
+              </div>
+            )}
             {!challenge && (
-              <details>
-                <summary>{t('Practice and hints', 'Practice aur hints')}</summary>
-                <button type="button" aria-expanded={practice} onClick={() => learn(!practice)}>
-                  {t('Learn the basics', 'Basics seekho')}
-                </button>
+              <Hints
+                locale={locale}
+                list={[
+                  t(
+                    `Open ${mixed}. It has a failed try and a sent one. Does a failed row prove that no pass went out?`,
+                    `${mixed} kholo. Ek try failed hai aur ek sent. Kya failed row ka matlab hai ki pass gaya hi nahi?`,
+                  ),
+                  t(
+                    `Now open ${silent}. It has no notification rows. A plain join has nothing to match it with.`,
+                    `Ab ${silent} kholo. Iski koi notification row nahi hai. Seedhe join ko milane ke liye kuch nahi milega.`,
+                  ),
+                  t(
+                    'So ask about something that is not there: keep a ticket when no “sent” row EXISTS for its id.',
+                    'Toh us cheez ke baare mein poocho jo hai hi nahi: ticket tab rakho jab uski id ki koi “sent” row EXIST na kare.',
+                  ),
+                ]}
+              >
+                {r.attempts > 0 && !guide && (
+                  <>
+                    <p className="quiet">
+                      {t(
+                        'Seeing the answer marks this part as solved with help. The challenge still counts in full.',
+                        'Solution dekhne par ye hissa “madad se” gina jaayega. Challenge ka poora credit phir bhi milega.',
+                      )}
+                    </p>
+                    <button type="button" disabled={busy} onClick={reveal}>
+                      {t('Show a worked answer', 'Solution dekho')}
+                    </button>
+                  </>
+                )}
+                {guide && (
+                  <pre className="sample-code" tabIndex={-1} ref={focusOnce}>
+                    {example}
+                  </pre>
+                )}
+              </Hints>
+            )}
+            {!challenge && (
+              <details open={practice} onToggle={(e) => learn(e.currentTarget.open)}>
+                <summary>
+                  {t('New to SQL? Try a small example', 'SQL naya hai? Chhota example karo')}
+                </summary>
                 {practice && (
                   <Practice
                     locale={locale}
@@ -389,28 +671,29 @@ export default function Editor({
                     }}
                   />
                 )}
-                <p>
-                  {t(
-                    'Inspect a ticket with both a failed and a successful send. Does a failed row rule out success?',
-                    'Ek failed aur ek sent wala ticket dekho. Kya failed row ka matlab hai ki send hua hi nahi?',
-                  )}
-                </p>
-                {r.attempts > 0 && (
-                  <button type="button" disabled={busy} onClick={reveal}>
-                    {t('Show a guided answer', 'Solution dekho')}
-                  </button>
-                )}
-                {guide && <pre className="sample-code">{example}</pre>}
               </details>
             )}
+            <details>
+              <summary>{t('What this editor allows', 'Is editor mein kya chalta hai')}</summary>
+              <p>
+                {t(
+                  'One read-only SELECT. Use tickets, notifications and basic aggregates or text functions. No writes, extensions, external files, parameters or recursive queries.',
+                  'Ek read-only SELECT. tickets, notifications aur aam aggregate ya text functions use karo. Writes, extensions, files, parameters aur recursive queries band hain.',
+                )}
+              </p>
+              <p>
+                8 KiB SQL · 16 {t('columns', 'columns')} · 256 rows · 64 KiB output · 100k VM steps
+                / dataset · 2 s{tested && ` · SQLite ${answer.version}`}
+              </p>
+            </details>
           </section>
           <section className="card">
-            <h2>{t('Result comparison', 'Nateeje ka farak')}</h2>
+            <h2>{t('Your answer and the right one', 'Tumhara jawab aur sahi jawab')}</h2>
             {!result ? (
               <p className="quiet">
                 {t(
-                  'Run the same query against every dataset to check your repair.',
-                  'Har dataset par wahi query chala kar check karo.',
+                  'Run your query to compare its rows with the right ones on every list.',
+                  'Query chalao. Har list par tumhari rows sahi rows se milayi jaayengi.',
                 )}
               </p>
             ) : (
@@ -426,11 +709,7 @@ export default function Editor({
                         pick(null)
                       }}
                     >
-                      {challenge && i === 0
-                        ? '★'
-                        : i === Number(challenge)
-                          ? t('Base', 'Pehla')
-                          : String.fromCharCode(64 + i - Number(challenge))}{' '}
+                      {listName(i)}{' '}
                       {answer?.ok && answer.tables[i] && difference(d, answer.tables[i])
                         ? '×'
                         : '✓'}
@@ -439,8 +718,8 @@ export default function Editor({
                 </div>
                 <p className={mismatch ? 'reason' : 'won'}>
                   {mismatch
-                    ? `${issues[mismatch.kind]} · ${mismatch.index + 1}`
-                    : t('Ordered rows match.', 'Rows aur order sahi hain.')}
+                    ? problems[mismatch.kind]
+                    : t('These rows match, in order.', 'Rows aur order dono sahi hain.')}
                 </p>
                 {counter && (
                   <button
@@ -450,7 +729,7 @@ export default function Editor({
                       trace.current?.focus()
                     }}
                   >
-                    {t('Explain row', 'Row samjho')} · #{counter[0]} →
+                    {t('See why', 'Wajah dekho')} · {counter[1]}
                   </button>
                 )}
                 <div className="split">
@@ -470,125 +749,8 @@ export default function Editor({
               </>
             )}
           </section>
-        </div>
-        <div className="stack">
-          <section className="card">
-            <h2>{t('Affected seats', 'Kaunsi seats?')}</h2>
-            <p className="quiet">
-              {t(
-                'Lit seats match your rows. Choose a seat to trace its sends.',
-                'Roshan seats tumhari rows mein hain. Send history ke liye seat chuno.',
-              )}
-            </p>
-            <div className="stands">
-              {dataset.tickets.map(([id, seat]) => {
-                const hits = seatFor(id, seat)
-                return (
-                  <button
-                    type="button"
-                    key={id}
-                    aria-pressed={id === details?.[0]}
-                    data-match={hits > 0}
-                    onClick={() => pick(id)}
-                  >
-                    {seat}
-                    <small>
-                      #{id} {hits > 0 && `×${hits}`}
-                    </small>
-                  </button>
-                )
-              })}
-            </div>
-            {details && (
-              <div className="ticket">
-                <h3 tabIndex={-1} ref={trace}>
-                  {details[1]} · #{details[0]} · {details[2]}
-                </h3>
-                {timeline.length
-                  ? timeline.map((n) => (
-                      <span key={n.id} className="stamp" data-sent={n.value === 'sent'}>
-                        #{n.id} {n.value ?? 'NULL'}
-                      </span>
-                    ))
-                  : t(
-                      'No notification rows. An INNER JOIN would drop this ticket.',
-                      'Koi notification row nahi. INNER JOIN se ye ticket hat jayegi.',
-                    )}
-                {result && (
-                  <p>
-                    {details[2] !== 'confirmed'
-                      ? t('Only confirmed tickets qualify.', 'Sirf confirmed tickets chahiye.')
-                      : timeline.some((n) => n.value === 'sent')
-                        ? t(
-                            'A sent row rules this out, even if another attempt failed.',
-                            'Ek sent kaafi hai. Failed attempt ho tab bhi ise hatao.',
-                          )
-                        : t(
-                            'No successful send. Include this ticket exactly once.',
-                            'Koi send successful nahi. Ticket ko ek hi baar rakho.',
-                          )}
-                  </p>
-                )}
-                <div className="actions">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      change({ pin: { ticket: details[0], dataset: index, challenge } })
-                    }
-                  >
-                    {t('Pin this ticket', 'Ye ticket pin karo')}
-                  </button>
-                  {pin && pinned && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => {
-                        setIndex(pin.dataset)
-                        pick(pin.ticket)
-                        trace.current?.focus()
-                      }}
-                    >
-                      {t('Revisit', 'Fir dekho')} · #{pin.ticket}
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-          </section>
-          <section className="card">
-            <h2>{t('Schema browser', 'Tables dekho')}</h2>
-            <div className="actions">
-              {(['tickets', 'notifications'] as const).map((k) => (
-                <button type="button" key={k} aria-pressed={table === k} onClick={() => browse(k)}>
-                  {k}
-                </button>
-              ))}
-            </div>
-            <p className="quiet">
-              {table === 'tickets'
-                ? 'id INTEGER PK · seat TEXT · status TEXT'
-                : 'id INTEGER PK · ticket_id INTEGER? → tickets.id · result TEXT?'}
-            </p>
-            <Grid {...schema(dataset)[table]} />
-            <details>
-              <summary>{t('What do the statuses mean?', 'Status ka kya matlab hai?')}</summary>
-              <p>
-                {t(
-                  'confirmed reserves a seat. pending awaits a decision. cancelled releases it. Only confirmed tickets qualify. failed describes one unsuccessful attempt. NULL means unknown.',
-                  'confirmed se seat pakki hai. pending mein faisla baaki hai. cancelled se seat chhoot gayi. Sirf confirmed chuno. failed ek koshish ka result hai. NULL ka matlab pata nahi.',
-                )}
-              </p>
-            </details>
-            <p className="quiet">
-              {t(
-                'sent records a successful send, not receipt. A ? marks a nullable column.',
-                'sent se send ka pata chalta hai, receipt ka nahi. ? wale column mein NULL aa sakta hai.',
-              )}
-            </p>
-          </section>
           <label>
-            {t('Notebook', 'Notes')}
+            {t('Notebook', 'Notebook')}
             <textarea
               rows={2}
               maxLength={1000}

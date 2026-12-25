@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Copy } from '../../../content/ui/messages'
 import type { Verdict } from '../../core/tr01/assessment'
 import type { Frame, RunResult } from '../../core/tr01/contract'
@@ -140,6 +141,7 @@ export function ResultsPanel({
   forecast,
   onForecast,
   dispatch,
+  onward,
 }: {
   copy: Copy
   session: Session
@@ -147,6 +149,8 @@ export function ResultsPanel({
   forecast: 'yes' | 'no' | null
   onForecast: (answer: 'yes' | 'no') => void
   dispatch: (action: SessionAction) => void
+  /** Leads to the next mission once the surge is handled. */
+  onward?: ReactNode
 }) {
   const { run, cursor, design } = session
   const result = run && verdict(run, cursor)
@@ -169,6 +173,15 @@ export function ResultsPanel({
           {explain(copy, run, result).map((line) => (
             <p key={line}>{line}</p>
           ))}
+          {!result.pass && (
+            <p className="next-step">{run.spec.mix === 'changed' ? t.tryNextSurge : t.tryNext}</p>
+          )}
+          {onward && result.pass && run.spec.mix === 'changed' && (
+            <>
+              <p className="next-step">{t.surgeDone}</p>
+              {onward}
+            </>
+          )}
           {forecast && run.spec.mix === 'changed' && (
             <p className="quiet">
               {copy.transfer.recap(

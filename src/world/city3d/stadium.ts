@@ -53,6 +53,7 @@ export type Stadium = {
   /** 0 is match-night idle, 1 is the opened gate. */
   power: (level: number) => void
   lamps: (on: boolean) => void
+  players: (on: boolean) => void
 }
 
 export function buildStadium(glowMap: Texture): Stadium {
@@ -351,6 +352,9 @@ export function buildStadium(glowMap: Texture): Stadium {
     },
     lamps(on) {
       flood.visible = on
+    },
+    players(on) {
+      players.visible = on
     },
   }
 }

@@ -92,10 +92,12 @@ export function Workbench({
   samples,
   store,
   menu,
+  onward,
 }: WorkbenchProps & {
   samples?: readonly RunSpec[]
   store?: SaveStore
   menu?: PanelProps['menu']
+  onward?: PanelProps['onward']
 }) {
   const [opening, setOpening] = useState<Opening>(() => {
     const loaded = store?.load() ?? { save: null, problem: null }
@@ -113,6 +115,7 @@ export function Workbench({
       runScenario={runScenario}
       samples={samples ?? []}
       menu={menu}
+      onward={onward}
       store={store ?? null}
       opening={opening}
       onRestart={restart}
@@ -128,11 +131,13 @@ function Desk({
   store,
   opening,
   menu,
+  onward,
   onRestart,
 }: WorkbenchProps & {
   samples: readonly RunSpec[]
   store: SaveStore | null
   menu: PanelProps['menu'] | undefined
+  onward: PanelProps['onward'] | undefined
   opening: Opening
   onRestart: (save: Save | null) => void
 }) {
@@ -594,17 +599,25 @@ function Desk({
                   <p>{explain(t, run, result)[0]}</p>
                   {run.source === 'fixture' && <small>{t.results.noCredit}</small>}
                 </div>
-                {(tab !== 'results' || (threeD && !panelOpen)) && (
+                <div className="outcome-actions">
+                  {result.pass &&
+                    run.spec.mix === 'changed' &&
+                    onward?.(locale, () => store?.write(snapshot()))}
+                  {/* On a phone the results sit below the fold, so this stays even when they are open. */}
                   <button
                     type="button"
+                    className={
+                      tab === 'results' && (panelOpen || !threeD) ? 'phone-only' : undefined
+                    }
                     onClick={() => {
                       setPanelOpen(true)
                       setTab('results')
+                      panel.current?.focus()
                     }}
                   >
                     {t.tabs.results}
                   </button>
-                )}
+                </div>
               </div>
             )}
             <Timeline copy={t} session={session} dispatch={dispatch} onPlay={play} />
@@ -652,6 +665,13 @@ function Desk({
                   hop={hop}
                   onHop={selectHop}
                   onTrace={trace}
+                  onShow={() => {
+                    district.current?.focus({ preventScroll: true })
+                    district.current?.scrollIntoView?.({
+                      block: 'start',
+                      behavior: reduced ? 'auto' : 'smooth',
+                    })
+                  }}
                   dispatch={dispatch}
                 />
               )}
@@ -663,6 +683,7 @@ function Desk({
                   forecast={journal.forecast}
                   onForecast={(forecast) => note({ forecast })}
                   dispatch={dispatch}
+                  onward={onward?.(locale, () => store?.write(snapshot()))}
                 />
               </div>
             </div>

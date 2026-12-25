@@ -2,7 +2,7 @@
 
 Only the lead edits this table. Worker progress arrives at integration. It is not synchronized live.
 
-**Owner scope · Phase 3 only, 25 December 2026.** Ticket Rush verified locally on main. Stop after C1. Both worker branches and worktrees remain intact. No deployment.
+**Owner scope · Q1 UX review, 25 December 2026.** Review and fixes verified locally on main, uncommitted. Stop after Q1. Both worker branches and worktrees remain intact. No deployment.
 
 | Assignment | Owner | Depends on | Actual status | Exit check |
 |---|---|---|---|---|
@@ -12,8 +12,15 @@ Only the lead edits this table. Worker progress arrives at integration. It is no
 | U1 · Controls | UI | S0 | [Complete](UI_PROGRESS.md) at 6d596cd | Keyboard-operable flow against shared fixtures, both languages |
 | I1 · Integration | Lead | E1 + U1 | Verified locally on main | Controls drive real engine and tests pass |
 | V1 · Stadium | Lead · Claude Code | I1 | Verified and committed on main at 9ef7225 | 3D and accessible views share one engine |
-| C1 · Campaign and extension proof | Codex lead | V1 and owner scope | Verified locally on main, final fixes pending commit | Four SQL datasets plus transfer, five schedules plus transfer, debrief and two extension paths |
+| C1 · Campaign and extension proof | Codex lead | V1 and owner scope | Verified and committed on main at 8a5f9f6 | Four SQL datasets plus transfer, five schedules plus transfer, debrief and two extension paths |
+| Q1 · UX review and fixes | Lead · Claude Code | C1 and owner scope | Verified locally on main, uncommitted. See the [review](UX_REVIEW.md) | All missions replayed, fixes regression tested, learner assumptions listed |
 | R1 · Release preparation | Lead | C1 and owner scope | Unstarted | Measured build, exclusion tests, local rollback and runbook only |
+
+## Q1 verification
+
+- Run `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` and open [TR-02](http://127.0.0.1:5173/#TR-02). Run the first query, and A01 and B13 turn coral with ×. In [TR-03](http://127.0.0.1:5173/#TR-03), step to 4 and both confirmations hang over B12.
+- 229 tests, lint, format, types and build pass. Browser results and open items are in the [review](UX_REVIEW.md).
+- Open before release · learner sessions, physical phones and a screen reader.
 
 ## C1 verification
 

@@ -17,6 +17,7 @@ export function TracePanel({
   hop,
   onHop,
   onTrace,
+  onShow,
   dispatch,
 }: {
   copy: Copy
@@ -24,6 +25,8 @@ export function TracePanel({
   hop: TraceEvent | null
   onHop: (seq: number) => void
   onTrace: () => void
+  /** Scrolls back to the district on small screens. */
+  onShow: () => void
   dispatch: (action: SessionAction) => void
 }) {
   const { run, cursor, pin } = session
@@ -107,6 +110,9 @@ export function TracePanel({
               onClick={() => onHop(hops[at + 1]?.seq ?? 0)}
             >
               {copy.trace.next}
+            </button>
+            <button type="button" className="phone-only" onClick={onShow}>
+              {copy.trace.show}
             </button>
           </div>
           {!done && (

@@ -383,8 +383,11 @@ body {
   margin: 0;
 }
 
-.outcome button {
+.outcome-actions {
+  display: flex;
   flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-left: auto;
 }
 
@@ -1239,7 +1242,21 @@ body {
 
 /* ---------- smaller screens and 200% zoom ---------- */
 
+@media (min-width: 901px) {
+  .sc .phone-only {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
+  .outcome {
+    flex-wrap: wrap;
+  }
+
+  .outcome-actions {
+    margin-left: 0;
+  }
+
   html {
     scroll-padding-bottom: 80px;
   }
@@ -1439,4 +1456,9 @@ body {
 .sc[data-motion="reduced"] *::after {
   animation: none;
   transition: none;
+}
+
+.next-step {
+  padding-left: 12px;
+  border-left: 3px solid var(--amber);
 }

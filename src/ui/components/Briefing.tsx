@@ -36,7 +36,6 @@ export function Briefing({
         aria-labelledby="briefing-title"
         onKeyDown={(event) => event.key === 'Escape' && onClose()}
       >
-        {picker}
         <h2 id="briefing-title">{copy.briefing.title}</h2>
         <p className="story">{copy.briefing.story}</p>
         <h3>{copy.briefing.goalHeading}</h3>
@@ -46,7 +45,7 @@ export function Briefing({
           ))}
         </ul>
         <p className="quiet">
-          {copy.traffic.detail(RULES.mixes[mix].event, RULES.mixes[mix].live)}
+          {copy.traffic.total} {copy.traffic.detail(RULES.mixes[mix].event, RULES.mixes[mix].live)}
         </p>
         <div className="actions">
           <button type="button" className="primary" ref={first} onClick={onTrace}>
@@ -61,6 +60,7 @@ export function Briefing({
           <button type="button" className="toggle" aria-pressed={reduced} onClick={onMotion}>
             {copy.top.motion}
           </button>
+          {picker}
         </div>
       </div>
     </div>

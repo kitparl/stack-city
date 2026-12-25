@@ -171,6 +171,7 @@ const en = {
     stale: 'Old seat data',
     previous: 'Previous hop',
     next: 'Next hop',
+    show: 'See it in the city',
     stillWaiting: (tick: number) => `Still waiting at the end of tick ${tick}.`,
     stepOn: 'Step forward',
     unsampled: (id: number) => `This sample has no observations for request ${id}.`,
@@ -224,6 +225,11 @@ const en = {
     stale: (count: number, id: number) =>
       `${count} seat checks got old answers. The first was request ${id}.`,
     guessRecap: (guess: string) => `You guessed the extra API server would: ${guess}.`,
+    tryNext:
+      'What next: open the Mission tab for a hint, change one tool, then run the test again.',
+    tryNextSurge:
+      'What next: more seat checks now go to the database. Change your design and run it again.',
+    surgeDone: 'The gate holds in the usual traffic and in the surge.',
   },
   compare: {
     heading: 'Before and after',
@@ -549,7 +555,7 @@ const hi: Copy = {
     cache: {
       about: 'Event details ki copy rakhta hai. Seat abhi-abhi bik gayi ho toh ise pata nahi.',
     },
-    database: { about: 'Asli, taaza data yahin hai. Line ko aane ke order mein nipta-ta hai.' },
+    database: { about: 'Asli, taaza data yahin hai. Line ko aane ke order mein niptaata hai.' },
   },
   trace: {
     heading: 'Ek request ka peecha karo',
@@ -569,6 +575,7 @@ const hi: Copy = {
     stale: 'Purana seat data',
     previous: 'Pichhla hop',
     next: 'Agla hop',
+    show: 'City mein dekho',
     stillWaiting: (tick) => `Tick ${tick} ke baad bhi wait kar rahi hai.`,
     stepOn: 'Aage badho',
     unsampled: (id) => `Is sample mein request ${id} ka koi record nahi hai.`,
@@ -617,6 +624,10 @@ const hi: Copy = {
       `Pehle tick mein ${arrived} aayi aur sirf ${done} poori hui. Baaki database par wait kar rahi hain.`,
     stale: (count, id) => `${count} seat checks ko purana jawab mila. Pehli thi request ${id}.`,
     guessRecap: (guess) => `Extra API server ke liye tumhara andaza tha: ${guess}.`,
+    tryNext: 'Ab kya: hint ke liye Mission tab kholo, ek tool badlo, phir test chalao.',
+    tryNextSurge:
+      'Ab kya: ab zyada seat checks database par jaate hain. Design badlo aur phir chalao.',
+    surgeDone: 'Gate roz ke traffic aur bheed, dono mein chal raha hai.',
   },
   compare: {
     heading: 'Pehle aur baad',

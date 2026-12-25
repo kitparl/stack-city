@@ -30,6 +30,10 @@ export type PanelProps = {
   update: (data: unknown) => void
   store: SaveStore
   menu: (locale: Locale, flush?: () => void) => ReactNode
+  /** Button to the next mission. Show it once this mission has been passed. */
+  onward?: (locale: Locale, flush?: () => void) => ReactNode
+  /** The learner asked for less motion. */
+  still?: boolean
 }
 export type Module = {
   meta: Manifest

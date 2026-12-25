@@ -13,12 +13,14 @@ import {
   IcosahedronGeometry,
   type InstancedMesh,
   Matrix4,
+  type Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
   Object3D,
   Quaternion,
   RepeatWrapping,
   SRGBColorSpace,
+  Texture,
   Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -204,3 +206,15 @@ export const additive = {
 } as const
 
 export const blob = (radius: number, detail = 1) => new IcosahedronGeometry(radius, detail)
+
+/** Frees every shape, material and texture under a scene. */
+export function clearScene(scene: Object3D) {
+  scene.traverse((object) => {
+    const { geometry, material } = object as Partial<Mesh>
+    geometry?.dispose()
+    for (const item of [material ?? []].flat()) {
+      for (const value of Object.values(item)) if (value instanceof Texture) value.dispose()
+      item.dispose()
+    }
+  })
+}

@@ -1,6 +1,6 @@
 # Stack City · Lead checkpoint
 
-**C1 · Phase 3 verified locally on main.** See the last entry and [task board](TASK_BOARD.md). The final SQL test fix and completion notes are local. Stop after Phase 3. No deployment.
+**Q1 · UX review and fixes verified locally on main, uncommitted.** See the last entry, the [review](UX_REVIEW.md) and [task board](TASK_BOARD.md). Stop after Q1. No deployment.
 
 ## Original kit state · superseded
 
@@ -191,3 +191,18 @@ This checkpoint travels in the one authorized baseline commit. Final operations 
 - Temporary local Playwright harness against Vite preview on 4173 verified Gate 4, switches, query failures and repair, pins, both transfers, cause errors, 3D unlock, reminders, export, import and reload on Chromium, Firefox and WebKit. Final runs had no console or page errors. Chromium keyboard-only checks covered the practice detour, counterexample jump, cancel/retry, timeline, controls and CSS stadium fallback. Axe WCAG A and AA scans of the new English mission and report screens flagged no violations. Both locales checked at 320, 390, 768, 1024 and 1440 px. Rechecked the TR-01 labels and expanded display controls after layout settled at 320 px. Physical phones, actual screen readers and learner sessions remain untested.
 - Both extension paths passed with the unchanged shell in tests. See [authoring](AUTHORING.md) and [contract](API_CONTRACT.md). The database page search, second SQL dataset pack, ML threshold and simulated approval tools stay test-only.
 - Stopped the temporary production preview. Existing loopback server remains at http://127.0.0.1:5173/ with `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`. Next safe action on owner request is review of the SQL test correction and progress notes against d66d74e. No release work authorized.
+
+## Q1 · Independent UX review · Claude Code · main · 25 December 2026
+
+- 17:31 UTC · Owner assigned a design, UX and quality review of every mission, with fixes, screenshots, regression tests and docs/UX_REVIEW.md. Keep simulation semantics and architecture. No commit, push or deployment. Started from a clean main at 8a5f9f6. Next run the baseline check, read the Phase 3 code, then play all missions in a real browser.
+- Baseline at 8a5f9f6 passed lint, types, 217/217 tests and build. All missions could be finished on desktop and phone. TR-02 and TR-03 had no 3D scene, wrong seats looked correct and every restart claimed that records were lost.
+
+### Q1 result · 17:55 UTC · Claude Code
+
+- Added a shared 3D stand (src/world/Stand.tsx, src/world/city3d/stand.ts). TR-02 seats show right, wrong and missing rows. TR-03 shows both fans, sight lines, the owner and every confirmation. Labels are page elements, so the view also works flat without WebGL. It draws only when the picture changes.
+- Added src/campaign/parts.tsx (steps, hints, choices), missions.css and src/modules/booking/story.ts (one sentence per recorded step). Rebuilt the TR-02, TR-03 and debrief layouts. TR-01 gained a next mission button, a next action after a failure and a phone link back to the city.
+- PanelProps gained optional onward and still. Existing panels need no change.
+- Unchanged · engine, booking model, SQL datasets, grading, worker, record formats, save format, evidence rules and dependencies. The debrief recheck now appears only after all three challenges and questions are done.
+- Final checks · lint, format, types, build and 229/229 tests in 26 files. New tests are story.test.ts and missions.test.tsx in tests/campaign. Browser results, open items and learner assumptions are in the [review](UX_REVIEW.md).
+- Not tested · physical phones, a real screen reader and any learner.
+- Safe resume · Run git status, then npm run check. Everything from Q1 is uncommitted. Commit only when the owner asks.

@@ -1,0 +1,112 @@
+.stand {
+  position: relative;
+  height: clamp(230px, 25vw, 330px);
+  margin: 4px 0 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(#0a1430, #1d3a68 58%, #2a5a5c);
+  border: 1px solid #3a557f;
+}
+.stand canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.stand[data-ready="true"] canvas {
+  opacity: 1;
+}
+[data-motion="reduced"] .stand canvas {
+  transition: none;
+}
+.stand-tags {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  align-content: center;
+  gap: 12px;
+  padding: 14px;
+}
+.stand[data-flat="true"] {
+  height: auto;
+}
+.stand[data-flat="true"] .stand-tags {
+  position: static;
+}
+.sc .stand-tag {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #7d9ac6;
+  background: #0d1a33e8;
+  color: var(--text);
+  font: 700 16px / 1.2 var(--font-display);
+  text-align: center;
+}
+.stand-tag small {
+  font: 500 12px / 1.25 var(--font-body, inherit);
+  color: #cbd9f2;
+}
+.stand[data-ready="true"] .stand-tag {
+  position: absolute;
+  transform: translate(-50%, 0);
+  min-width: 62px;
+  max-width: 34%;
+  padding: 3px 8px;
+}
+.stand[data-ready="true"] button.stand-tag {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+/* The chair above its label is part of the same button. */
+.stand[data-ready="true"] button.stand-tag::before {
+  content: "";
+  position: absolute;
+  inset: -58px -8px -6px;
+}
+.sc .stand-tag[data-tone="lit"] {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.sc .stand-tag[data-tone="wrong"] {
+  border-color: var(--coral);
+  color: #ffc0bd;
+}
+.sc .stand-tag[data-tone="gap"] {
+  border: 2px dashed var(--amber);
+  color: var(--amber);
+}
+.sc .stand-tag[data-tone="asha"] {
+  border-color: var(--cyan);
+}
+.sc .stand-tag[data-tone="kabir"] {
+  border-color: var(--amber);
+}
+.sc .stand-tag[aria-pressed="true"] {
+  background: #24426f;
+  box-shadow: 0 0 0 2px #fff;
+}
+.stand[data-ready="true"] .stand-tag[data-fan] {
+  transform: translate(-50%, -100%);
+  max-width: 96px;
+}
+@media (max-width: 480px) {
+  .stand[data-ready="true"] button.stand-tag {
+    padding: 2px 6px;
+    font-size: 14px;
+  }
+}

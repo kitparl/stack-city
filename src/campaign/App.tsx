@@ -16,6 +16,7 @@ import { blank } from './profile'
 import type { Registry } from './registry'
 import { Report } from './Report'
 import './campaign.css'
+import './missions.css'
 
 class LoadBoundary extends Component<{ children: ReactNode; message: string }> {
   state = { failed: false }
@@ -97,6 +98,23 @@ export function Campaign({ registry, store }: { registry: Registry; store: SaveS
       <option value="Report">{lang === 'en' ? 'Campaign debrief' : 'Campaign ka nateeja'}</option>
     </select>
   )
+  const ids = [...registry.keys()]
+  const next = ids[ids.indexOf(active) + 1] ?? 'Report'
+  const onward = (lang: Locale, flush?: () => void) => (
+    <button
+      type="button"
+      className="primary"
+      onClick={() => {
+        flush?.()
+        go(next)
+      }}
+    >
+      {lang === 'en' ? 'Next' : 'Aage'}:{' '}
+      {registry.get(next)?.meta.title[lang] ??
+        (lang === 'en' ? 'Light the stadium' : 'Stadium roshan karo')}{' '}
+      →
+    </button>
+  )
   const Panel = mod?.panel
   const panel = Panel && (
     <Panel
@@ -104,6 +122,8 @@ export function Campaign({ registry, store }: { registry: Registry; store: SaveS
       store={store}
       locale={locale}
       menu={menu}
+      onward={onward}
+      still={save.preferences.still}
       record={save.packs[active]}
       update={(value) => {
         const live = store.load().save ?? save
@@ -118,8 +138,6 @@ export function Campaign({ registry, store }: { registry: Registry; store: SaveS
       reload((n) => n + 1)
     } else setIssue('blocked')
   }
-  const ids = [...registry.keys()]
-  const next = ids[ids.indexOf(active) + 1] ?? 'Report'
   return (
     <div
       className="sc campaign"
@@ -133,8 +151,15 @@ export function Campaign({ registry, store }: { registry: Registry; store: SaveS
         </p>
         {menu(locale)}
         <div className="top-actions">
-          <button type="button" onClick={() => go(active === 'Report' ? first : 'Report')}>
-            {active === 'Report' ? t('Back to Gate 4', 'Gate 4 par jao') : t('Debrief', 'Nateeja')}
+          <button
+            type="button"
+            className="toggle"
+            aria-pressed={save.preferences.still}
+            onClick={() =>
+              write(save.packs, { ...save.preferences, still: !save.preferences.still })
+            }
+          >
+            {copy[locale].top.motion}
           </button>
           <LanguageSwitch
             locale={locale}
@@ -154,13 +179,6 @@ export function Campaign({ registry, store }: { registry: Registry; store: SaveS
                   : t('Mission unavailable', 'Mission nahi mila'))}
             </h1>
           </div>
-          {mod && (
-            <button type="button" onClick={() => go(next)}>
-              {registry.get(next)?.meta.title[locale] ??
-                t('Campaign debrief', 'Campaign ka nateeja')}{' '}
-              →
-            </button>
-          )}
         </div>
         {issue && (
           <p className="reason" role="alert">

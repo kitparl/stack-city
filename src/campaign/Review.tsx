@@ -21,13 +21,15 @@ export function Review({
   return (
     <details>
       <summary>
-        {due ? t('Review due', 'Fir se practice karo') : t('Practice reminder', 'Practice ki yaad')}
+        {due
+          ? t('Review due', 'Phir se practice karo')
+          : t('Practice reminder', 'Practice ki yaad')}
         {when && ` · ${new Date(when).toLocaleDateString('en-IN', { dateStyle: 'medium' })}`}
       </summary>
       <p>
         {t(
           'Choose a day to revisit these skills. This reminder appears here only. Your scores stay the same.',
-          'Ye skills fir kab karni hain? Yaad sirf yahan dikhegi. Score wahi rahega.',
+          'Ye skills phir kab karni hain? Yaad sirf yahan dikhegi. Score wahi rahega.',
         )}
       </p>
       <div className="actions">

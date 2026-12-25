@@ -72,11 +72,11 @@ export function Report({
   const t = (en: string, hi: string) => (locale === 'en' ? en : hi)
   const skills = mastery(registry, save.packs)
   const labels: Record<Level, string> = {
-    unseen: t('Unseen', 'Baaki'),
-    introduced: t('Introduced', 'Shuru'),
-    guided: t('Guided', 'Madad se'),
-    independent: t('Independent', 'Khud se'),
-    transfer: t('Transfer', 'Naya test pass'),
+    unseen: t('Not started', 'Shuru nahi'),
+    introduced: t('Started', 'Shuru kiya'),
+    guided: t('Solved with help', 'Madad se'),
+    independent: t('Solved alone', 'Khud se'),
+    transfer: t('Challenge passed', 'Challenge pass'),
   }
   const report = reportSchema.parse(
     save.packs.Report ?? { version: 1, answers: [-1, -1, -1], completed: false },
@@ -90,36 +90,113 @@ export function Report({
   const weakest = [...registry.values()]
     .flatMap((m) => m.meta.skills.map((s) => ({ skill: s, mission: m.meta.id })))
     .sort((a, b) => index(a.skill.id) - index(b.skill.id))[0]
+  // Each choice carries its own reason, so a wrong pick teaches as much as the right one.
   const prompts = [
-    [
-      t('Which repair kept up with the surge?', 'Bheed mein kya kaam aaya?'),
-      [
-        t('More API', 'Zyada API'),
-        t('More database capacity', 'Zyada database capacity'),
-        t('Cache every read', 'Har read cache karo'),
+    {
+      ask: t('Which repair kept up with the surge?', 'Bheed mein kaunsa sudhaar tik paaya?'),
+      right: 1,
+      options: [
+        [
+          t('More API servers', 'Zyada API servers'),
+          t(
+            'They accept requests faster, but the database still finishes 6 per tick. The line stays.',
+            'Requests jaldi andar aati hain, par database ab bhi har tick 6 hi poori karta hai. Line wahin rehti hai.',
+          ),
+        ],
+        [
+          t('More database capacity', 'Zyada database capacity'),
+          t(
+            'Live seat checks must reach the database. At 12 per tick it keeps up with every arrival.',
+            'Live seat checks ko database tak jaana hi hai. Har tick 12 par woh har request sambhal leta hai.',
+          ),
+        ],
+        [
+          t('Cache every read', 'Har read cache karo'),
+          t(
+            'Fast, but a cached seat check can say a taken seat is free.',
+            'Fast hai, par cache biki hui seat ko khaali bata sakta hai.',
+          ),
+        ],
       ],
-      1,
-    ],
-    [
-      t('Which confirmed tickets need attention?', 'Kaunsi confirmed tickets dekhni hain?'),
-      [
-        t('Any failed attempt', 'Koi bhi failed attempt'),
-        t('Only tickets with no history', 'Sirf bina history wali'),
-        t('No successful send', 'Ek bhi successful send nahi'),
+    },
+    {
+      ask: t(
+        'Which confirmed tickets still need a pass?',
+        'Kaunsi confirmed tickets ko pass chahiye?',
+      ),
+      right: 2,
+      options: [
+        [
+          t('Any with a failed try', 'Jinka koi try fail hua'),
+          t(
+            'B13 failed once and was then sent. It already has its pass.',
+            'B13 ka ek try fail hua, phir sent bhi hua. Use pass mil chuka hai.',
+          ),
+        ],
+        [
+          t('Only those with no history', 'Sirf bina history wali'),
+          t(
+            'That misses B12. It has history, but every try failed.',
+            'Isse B12 chhoot jaati hai. Uski history hai, par har try fail hua.',
+          ),
+        ],
+        [
+          t('Those with no successful send', 'Jinka ek bhi send successful nahi'),
+          t(
+            'This covers an empty history and a history where every try failed.',
+            'Isme khaali history bhi aati hai aur woh bhi jahan har try fail hua.',
+          ),
+        ],
       ],
-      2,
-    ],
-    [
-      t('What protects a retry after restart?', 'Restart ke baad retry kaise bachega?'),
-      [
-        t('Atomic claim and durable result', 'Atomic claim aur durable result'),
-        t('Read twice', 'Do baar padho'),
-        t('Process memory', 'Process memory'),
+    },
+    {
+      ask: t(
+        'What keeps a repeat safe after a restart?',
+        'Restart ke baad retry ko kya safe rakhta hai?',
+      ),
+      right: 0,
+      options: [
+        [
+          t(
+            'Write only if free, and save the result with it',
+            'Khaali ho tabhi likho, result saath save',
+          ),
+          t(
+            'One step picks the winner. The saved result answers the repeat, even after a restart.',
+            'Ek step winner chunta hai. Saved result restart ke baad bhi retry ko jawab deta hai.',
+          ),
+        ],
+        [
+          t('Look twice before writing', 'Likhne se pehle do baar dekho'),
+          t(
+            'Someone can still book between the second look and the write.',
+            'Doosri baar dekhne aur likhne ke beech bhi koi book kar sakta hai.',
+          ),
+        ],
+        [
+          t('Keep results in server memory', 'Result server memory mein rakho'),
+          t(
+            'It answers repeats only until the server restarts.',
+            'Server restart hone tak hi retry ko jawab milta hai.',
+          ),
+        ],
       ],
-      0,
-    ],
+    },
   ] as const
-  const correct = prompts.every((p, i) => report.answers[i] === p[2])
+  const correct = prompts.every((p, i) => report.answers[i] === p.right)
+  const played = (id: string, least: number) =>
+    registry.get(id)?.meta.skills.every((s) => index(s.id) >= least) ?? false
+  const todo = chapters.flatMap((id, i) => {
+    const name = registry.get(id)?.meta.title[locale] ?? id
+    return [
+      ...(played(id, 4)
+        ? []
+        : [t(`Pass the challenge in “${name}”`, `“${name}” ka challenge pass karo`)]),
+      ...(played(id, 2) && report.answers[i] !== prompts[i]?.right
+        ? [t(`Answer the question for “${name}”`, `“${name}” ke sawaal ka sahi jawab do`)]
+        : []),
+    ]
+  })
   const run = async () => {
     const controller = new AbortController()
     task.current = controller
@@ -153,17 +230,65 @@ export function Report({
               ? t('Stadium lights unlocked', 'Stadium roshan ho gaya')
               : t('One match, three repairs', 'Ek match, teen sudhaar')}
           </h2>
-          <p>
-            {t(
-              'Clear the gate under a surge, find the missing passes on a new list and recover the winning booking after a restart. Recheck all three saved repairs to light the stadium.',
-              'Bheed mein queue hatao, nayi list ke missing passes dhoondo aur restart ke baad booking wapas lao. Teenon saved repairs dobara jaanch kar stadium roshan karo.',
-            )}
-          </p>
-          {weakest && index(weakest.skill.id) < 4 && (
-            <button type="button" onClick={() => go(weakest.mission)}>
-              {t('Practice', 'Practice karo')} · {weakest.skill.title[locale]} →
-            </button>
+          {report.completed ? (
+            <p>
+              {t(
+                'The line is gone, every fan has a pass and B12 has one owner. The match can begin.',
+                'Line khatam, har fan ke paas pass hai aur B12 ka ek hi owner hai. Match shuru ho sakta hai.',
+              )}
+            </p>
+          ) : (
+            <>
+              <p>
+                {t(
+                  'The ground is still dark. All three repairs must hold on match night.',
+                  'Stadium mein abhi andhera hai. Match ki raat teenon sudhaar tikne chahiye.',
+                )}
+              </p>
+              {todo.length > 0 && (
+                <>
+                  <h3>{t('Still to do', 'Abhi baaki')}</h3>
+                  <ul>
+                    {todo.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </>
           )}
+          <div className="actions">
+            {weakest && index(weakest.skill.id) < 4 && (
+              <button type="button" className="primary" onClick={() => go(weakest.mission)}>
+                {index(weakest.skill.id) ? t('Practice', 'Practice karo') : t('Play', 'Khelo')} ·{' '}
+                {weakest.skill.title[locale]} →
+              </button>
+            )}
+            {todo.length === 0 && (
+              <button
+                type="button"
+                className={report.completed ? undefined : 'primary'}
+                disabled={busy}
+                onClick={() => void run()}
+              >
+                {report.completed
+                  ? t('Test all three again', 'Teenon phir test karo')
+                  : t(
+                      'Test all three and light the stadium',
+                      'Teenon test karo, stadium roshan karo',
+                    )}
+              </button>
+            )}
+          </div>
+          <p role="status">
+            {busy
+              ? t('Replaying your repairs…', 'Tumhare sudhaar dobara chal rahe hain…')
+              : failed
+                ? t('The check could not finish. Try again.', 'Check poora nahi hua. Phir chalao.')
+                : report.completed
+                  ? t('Ticket Rush complete', 'Ticket Rush poora hua')
+                  : ''}
+          </p>
         </div>
         <Arena lit={report.completed} />
       </section>
@@ -172,17 +297,22 @@ export function Report({
           const id = m.meta.id
           const i = chapters.indexOf(id)
           const q = prompts[i]
+          const answer = report.answers[i] ?? -1
+          const why = q?.options[answer]?.[1]
           return (
             <section key={id} className="card">
               <p className="eyebrow">{id}</p>
               <h2>{m.meta.title[locale]}</h2>
               <ul className="skill-list">
-                {m.meta.skills.map((s) => (
-                  <li key={s.id}>
-                    {s.title[locale]}
-                    <b>{labels[skills.get(s.id)?.level ?? 'unseen']}</b>
-                  </li>
-                ))}
+                {m.meta.skills.map((s) => {
+                  const level = skills.get(s.id)?.level ?? 'unseen'
+                  return (
+                    <li key={s.id}>
+                      {s.title[locale]}
+                      <b data-level={level}>{labels[level]}</b>
+                    </li>
+                  )
+                })}
               </ul>
               {!q &&
                 m.meta.skills.map((s) => {
@@ -195,40 +325,50 @@ export function Report({
                     )
                   )
                 })}
-              {q && (
-                <label>
-                  {q[0]}
-                  <select
-                    disabled={busy}
-                    value={report.answers[i]}
-                    onChange={(e) => {
-                      const answers = report.answers.slice()
-                      answers[i] = Number(e.target.value)
-                      update({ ...report, answers })
-                    }}
-                  >
-                    <option value={-1}>{t('Pick a cause', 'Wajah chuno')}</option>
-                    {q[1].map((option, n) => (
-                      <option key={option} value={n}>
-                        {option}
-                      </option>
+              {q && !played(id, 2) && (
+                <p className="quiet">
+                  {t(
+                    'Solve this mission to open its question.',
+                    'Sawaal kholne ke liye ye mission solve karo.',
+                  )}
+                </p>
+              )}
+              {q && played(id, 2) && (
+                <>
+                  <fieldset className="options">
+                    <legend>{q.ask}</legend>
+                    {q.options.map(([option], n) => (
+                      <button
+                        key={option}
+                        type="button"
+                        disabled={busy}
+                        aria-pressed={answer === n}
+                        onClick={() => {
+                          const answers = report.answers.slice()
+                          answers[i] = n
+                          update({ ...report, answers })
+                        }}
+                      >
+                        <strong>{option}</strong>
+                      </button>
                     ))}
-                  </select>
-                </label>
+                  </fieldset>
+                  <p role="status" className={answer === q.right ? 'won' : 'reason'}>
+                    {why &&
+                      `${answer === q.right ? t('✓ Yes.', '✓ Sahi.') : t('× Not quite.', '× Nahi.')} ${why}`}
+                  </p>
+                </>
               )}
               {Object.hasOwn(proof, id) && (
                 <p className={proof[id] ? 'won' : 'reason'}>
                   {proof[id]?.[locale] ??
                     t(
-                      'Complete the mission and its transfer, then retry the check.',
-                      'Mission aur naya test poora karke fir check karo.',
+                      'This repair did not hold. Open the mission and pass its challenge again.',
+                      'Ye sudhaar tika nahi. Mission kholo aur challenge phir pass karo.',
                     )}
                 </p>
               )}
-              {q && Object.hasOwn(proof, id) && q[2] !== report.answers[i] && (
-                <p className="reason">{t('Revisit the cause.', 'Wajah fir se dekho.')}</p>
-              )}
-              {!busy && (
+              {!busy && (!q || played(id, 2)) && (
                 <Review
                   locale={locale}
                   when={report.reviews[id]}
@@ -246,20 +386,6 @@ export function Report({
             </section>
           )
         })}
-      </div>
-      <div className="actions">
-        <button type="button" className="primary" disabled={busy} onClick={() => void run()}>
-          {t('Recheck all repairs', 'Saare repairs jaancho')}
-        </button>
-        <span role="status">
-          {busy
-            ? t('Replaying…', 'Dobara chal raha hai…')
-            : failed
-              ? t('Recheck failed. Try again.', 'Check fail hua. Fir chalao.')
-              : report.completed
-                ? t('Ticket Rush complete', 'Ticket Rush poora hua')
-                : ''}
-        </span>
       </div>
     </>
   )

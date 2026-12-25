@@ -39,7 +39,7 @@ export function Practice({
       <p>
         {t(
           'Try filtering these three platform notices. First run the example. Then replace active = 1 with active IS NULL. Which ID appears?',
-          'Teen platform notices par filter lagao. Pehle example chalao. Fir active = 1 ki jagah active IS NULL likho. Kaunsa ID aaya?',
+          'Teen platform notices par filter lagao. Pehle example chalao. Phir active = 1 ki jagah active IS NULL likho. Kaunsa ID aaya?',
         )}
       </p>
       <label>
@@ -68,7 +68,7 @@ export function Practice({
             show(null)
           }}
         >
-          {t('Start over', 'Fir se')}
+          {t('Start over', 'Phir se')}
         </button>
         <button type="button" onClick={back}>
           {t('Return to my draft', 'Draft par lauto')}
