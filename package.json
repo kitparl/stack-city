@@ -17,6 +17,8 @@
     "test:engine": "vitest run tests/engine",
     "test:ui": "vitest run tests/ui",
     "build": "vite build",
+    "test:release": "python3 -B -m unittest tools.test_release",
+    "release": "npm run check && npm run test:release && python3 -B tools/release.py",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
@@ -32,7 +34,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.188.0",
-    "jsdom": "26.1.0",
+    "jsdom": "27.4.0",
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "5.1.2"

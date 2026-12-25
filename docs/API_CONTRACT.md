@@ -118,7 +118,7 @@ Each Fixture contains fixtureVersion 1, id, commands, expected and run. commands
 
 Pinned npm versions and integrity hashes are in package-lock.json. Direct packages are MIT except TypeScript (Apache-2.0) and Biome (MIT or Apache-2.0). Compatibility references include [Vite](https://vite.dev/guide/), [Vitest](https://vitest.dev/guide/), [React TypeScript](https://react.dev/learn/typescript), [TypeScript strict](https://www.typescriptlang.org/tsconfig/strict.html), [Zod](https://zod.dev/), [Biome](https://biomejs.dev/reference/configuration/) and [Three.js WebGL](https://threejs.org/docs/pages/WebGL.html). Keep the lockfile lead-owned. jsdom supports local DOM checks. See the [I1 handoff](HANDOFF.md) for browser checks and limitations.
 
-Vite uses src as its root, disables publicDir, restricts development file access and writes dist outside src. Use only public application inputs. No books, extracts, secrets, private notes, credentials, builds or local dependency trees belong in Git or in worker materials. The shared boundary smoke test uses synthetic paths. Deployment and a full release audit remain outside this assignment.
+Vite uses src as its root, disables publicDir, restricts development file access and writes dist outside src. Use only public application inputs. No books, extracts, secrets, private notes, credentials, builds or local dependency trees belong in Git or in worker materials. The shared boundary smoke test uses synthetic paths. R1 release checks are in the [test report](TEST_REPORT.md) and [runbook](DEPLOY_VPS.md). Live deployment requires separate owner approval.
 
 ## C1 · Campaign records
 

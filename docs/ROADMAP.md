@@ -1,6 +1,8 @@
 # Delivery roadmap · Decide one step at a time
 
-**Current boundary — Step 2, shared foundation only.** The review package is [research](RESEARCH.md), [game design](GAME_DESIGN.md), [architecture](ARCHITECTURE.md), this roadmap, the [task board](TASK_BOARD.md) and [lead checkpoint](HANDOFF.md). Worker implementation requires a separate Step 3 assignment.
+**R1 · Phase 4 ka local candidate taiyaar hai.** [Tests](TEST_REPORT.md), [measurements](PERFORMANCE.md) aur [runbook](DEPLOY_VPS.md) dekhein. Deployment aur Phase 5 alag approval par hain.
+
+**Historical Step 2 scope.** The review package is [research](RESEARCH.md), [game design](GAME_DESIGN.md), [architecture](ARCHITECTURE.md), this roadmap, the [task board](TASK_BOARD.md) and [lead checkpoint](HANDOFF.md). Worker implementation requires a separate Step 3 assignment.
 
 ## Phase 0 exit audit
 

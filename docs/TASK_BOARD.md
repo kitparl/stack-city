@@ -2,7 +2,7 @@
 
 Only the lead edits this table. Worker progress arrives at integration. It is not synchronized live.
 
-**Owner scope · Q1 UX review, 25 December 2026.** Review and fixes verified locally on main, uncommitted. Stop after Q1. Both worker branches and worktrees remain intact. No deployment.
+**Owner scope · R1 production readiness, 26 December 2026 IST.** Local release candidate verified on main, uncommitted. No deployment, VPS access or Phase 5.
 
 | Assignment | Owner | Depends on | Actual status | Exit check |
 |---|---|---|---|---|
@@ -13,8 +13,13 @@ Only the lead edits this table. Worker progress arrives at integration. It is no
 | I1 · Integration | Lead | E1 + U1 | Verified locally on main | Controls drive real engine and tests pass |
 | V1 · Stadium | Lead · Claude Code | I1 | Verified and committed on main at 9ef7225 | 3D and accessible views share one engine |
 | C1 · Campaign and extension proof | Codex lead | V1 and owner scope | Verified and committed on main at 8a5f9f6 | Four SQL datasets plus transfer, five schedules plus transfer, debrief and two extension paths |
-| Q1 · UX review and fixes | Lead · Claude Code | C1 and owner scope | Verified locally on main, uncommitted. See the [review](UX_REVIEW.md) | All missions replayed, fixes regression tested, learner assumptions listed |
-| R1 · Release preparation | Lead | C1 and owner scope | Unstarted | Measured build, exclusion tests, local rollback and runbook only |
+| Q1 · UX review and fixes | Lead · Claude Code | C1 and owner scope | Committed at 37ca958. See the [review](UX_REVIEW.md) | All missions replayed, fixes regression tested, learner assumptions listed |
+| R1 · Release preparation | Lead | C1 and owner scope | Local release 24cd170653d756cd verified | Measured build, exclusion tests, local rollback and runbook only |
+
+## R1 verification
+
+- Run `npm run release` with the locked dependencies in the npm cache. See the [test report](TEST_REPORT.md), [performance measurements](PERFORMANCE.md) and [local rehearsal and recovery guide](DEPLOY_VPS.md).
+- Public hosting remains unverified. Test on physical hardware and review the open performance items before considering rollout. No authorization to deploy.
 
 ## Q1 verification
 

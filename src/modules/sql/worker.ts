@@ -1,3 +1,4 @@
+import '../../platform/validation'
 import init from '@sqlite.org/sqlite-wasm'
 import { execute } from './execute'
 

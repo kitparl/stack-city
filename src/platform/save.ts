@@ -32,6 +32,17 @@ export type Save = z.infer<typeof saveSchema>
 
 export type Parsed = { ok: true; save: Save } | { ok: false; reason: 'damaged' | 'newer' }
 
+// Unknown subjects must also be safe to clone and stringify on the next edit.
+function bounded(value: unknown, depth = 0): boolean {
+  if (depth > 32) return false
+  if (typeof value === 'number') return Number.isFinite(value)
+  if (!value || typeof value !== 'object') return true
+  for (const [key, child] of Object.entries(value)) {
+    if (key === '__proto__' || !bounded(child, depth + 1)) return false
+  }
+  return true
+}
+
 export function parseSave(text: string): Parsed {
   if (text.length > MAX_CHARS) return { ok: false, reason: 'damaged' }
   let data: unknown
@@ -40,10 +51,12 @@ export function parseSave(text: string): Parsed {
   } catch {
     return { ok: false, reason: 'damaged' }
   }
+  const head = z.object({ format: z.literal(FORMAT), version: z.number().gt(VERSION) })
+  if (head.safeParse(data).success) return { ok: false, reason: 'newer' }
+  if (!bounded(data)) return { ok: false, reason: 'damaged' }
   const parsed = saveSchema.safeParse(data)
   if (parsed.success) return { ok: true, save: parsed.data }
-  const head = z.object({ format: z.literal(FORMAT), version: z.number().gt(VERSION) })
-  return { ok: false, reason: head.safeParse(data).success ? 'newer' : 'damaged' }
+  return { ok: false, reason: 'damaged' }
 }
 
 export const makeSave = (preferences: Preferences, packs: Save['packs']): Save => ({
@@ -76,10 +89,14 @@ export function createSaveStore(open: () => Box = () => window.localStorage): Sa
   }
   // A file from a newer build is never overwritten by this one.
   let readOnly = false
+  // A tab opened before an update must not knowingly overwrite a changed save.
+  // This comparison catches stale snapshots. localStorage has no atomic compare-and-set.
+  let lastText: string | null = null
 
   const attempt = (work: (box: Box) => void): boolean => {
     if (!box || readOnly) return false
     try {
+      if (box.getItem(KEY) !== lastText) return false
       work(box)
       return true
     } catch {
@@ -87,8 +104,12 @@ export function createSaveStore(open: () => Box = () => window.localStorage): Sa
     }
   }
   const keepOld = (target: Box) => {
-    const old = target.getItem(KEY)
-    if (old) target.setItem(`${KEY}/previous`, old)
+    if (lastText) target.setItem(`${KEY}/previous`, lastText)
+  }
+  const persist = (target: Box, save: Save) => {
+    const text = JSON.stringify(save)
+    target.setItem(KEY, text)
+    lastText = text
   }
 
   return {
@@ -97,6 +118,7 @@ export function createSaveStore(open: () => Box = () => window.localStorage): Sa
       try {
         if (!box) return { save: null, problem: 'blocked' }
         text = box.getItem(KEY)
+        lastText = text
       } catch {
         return { save: null, problem: 'blocked' }
       }
@@ -107,11 +129,11 @@ export function createSaveStore(open: () => Box = () => window.localStorage): Sa
       else attempt((target) => target.setItem(`${KEY}/damaged`, text))
       return { save: null, problem: parsed.reason }
     },
-    write: (save) => attempt((target) => target.setItem(KEY, JSON.stringify(save))),
+    write: (save) => attempt((target) => persist(target, save)),
     replace: (save) =>
       attempt((target) => {
         keepOld(target)
-        target.setItem(KEY, JSON.stringify(save))
+        persist(target, save)
       }),
     previous() {
       try {
@@ -126,6 +148,7 @@ export function createSaveStore(open: () => Box = () => window.localStorage): Sa
       attempt((target) => {
         keepOld(target)
         target.removeItem(KEY)
+        lastText = null
       }),
   }
 }

@@ -83,6 +83,7 @@ export function DataFile({ copy, save }: { copy: Copy; save: SaveControls }) {
   const [incoming, setIncoming] = useState<Parsed | null>(null)
   const [asking, setAsking] = useState(false)
   const file = useRef<HTMLInputElement>(null)
+  const selection = useRef(0)
   const previous = save.previous()
 
   const download = () => {
@@ -96,11 +97,21 @@ export function DataFile({ copy, save }: { copy: Copy; save: SaveControls }) {
   }
   const read = async (chosen: File | undefined) => {
     if (!chosen) return
-    if (chosen.size > 2000000) {
+    const ticket = ++selection.current
+    setAsking(false)
+    setIncoming(null)
+    if (
+      chosen.size > 2000000 ||
+      !/\.json$/i.test(chosen.name) ||
+      !['', 'application/json', 'text/json', 'text/plain', 'application/octet-stream'].includes(
+        chosen.type.toLowerCase(),
+      )
+    ) {
       setIncoming({ ok: false, reason: 'damaged' })
       return
     }
     const text = await chosen.text().catch(() => '')
+    if (ticket !== selection.current) return
     const parsed = parseSave(text)
     // A valid envelope can still carry a TR-01 record this build cannot play.
     const pack = parsed.ok ? parsed.save.packs[PACK] : undefined
@@ -144,7 +155,14 @@ export function DataFile({ copy, save }: { copy: Copy; save: SaveControls }) {
           }}
         />
         {!asking && (
-          <button type="button" onClick={() => setAsking(true)}>
+          <button
+            type="button"
+            onClick={() => {
+              selection.current++
+              setIncoming(null)
+              setAsking(true)
+            }}
+          >
             {t.reset}
           </button>
         )}

@@ -1,3 +1,4 @@
+import './platform/validation'
 import { createRoot } from 'react-dom/client'
 import { Campaign } from './campaign/App'
 import { campaignStore } from './campaign/profile'

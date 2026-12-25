@@ -19,3 +19,8 @@ coverage/
 *.p12
 *.pfx
 .npmrc
+
+# Local release packages and verification evidence
+/releases/
+/reports/
+/tools/__pycache__/

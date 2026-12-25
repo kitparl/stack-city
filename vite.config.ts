@@ -5,6 +5,8 @@ const path = (name: string) => fileURLToPath(new URL(name, import.meta.url))
 
 export default defineConfig({
   root: path('src'),
+  // One build works at the domain root and under a directory with a trailing slash.
+  base: './',
   envDir: false,
   publicDir: false,
   optimizeDeps: { exclude: ['@sqlite.org/sqlite-wasm'] },

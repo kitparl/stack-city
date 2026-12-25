@@ -1,0 +1,40 @@
+# Stack City · Ticket Rush
+
+Game, 3D rendering, SQL aur booking simulation browser mein chalte hain. Progress isi browser ke localStorage mein rehti hai. Notebook se JSON export kar sakte hain. File mein SQL aur personal notes bhi hain, isliye ise private rakhein.
+
+## Local start
+
+Project root mein Node 22.15.0, npm 10.9.2 aur Python 3.9+ use karein. Pehli baar dependencies install karein.
+
+```sh
+npm ci --ignore-scripts --no-fund --no-audit --engine-strict
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+[Gate 4](http://127.0.0.1:5173/#TR-01), [Missing confirmations](http://127.0.0.1:5173/#TR-02), [Last seat](http://127.0.0.1:5173/#TR-03) aur [debrief](http://127.0.0.1:5173/#Report) mission picker se bhi khulte hain. WebGL na ho toh map aur flat controls available hain.
+
+## Kaise khelein
+
+Upar English ya Hinglish select karein. Language badalne par current step aur SQL draft rehte hain. Keyboard se Tab aur Shift+Tab se move karein, Enter se select karein aur Escape se placement band karein.
+
+1. TR-01 mein line ko step ya play karein. Cache lagakar Run test karein aur mix badal kar phir dekhein. Database capacity badhane se pehle budget check karein. Timeline se pehla jam dobara dekhein.
+2. TR-02 mein tickets aur notifications ka schema kholein. Confirmed tickets ki ID aur seat nikaalein jinki sent notification nahi hai. Ctrl+Enter ya Run query se check karein. Seat select karke result samjhein, phir naya challenge karein.
+3. TR-03 mein dono writes step karein. Atomic claim aur retries ka result save karne ka tareeka select karein. Paanch situations aur alag challenge run karein. Report mein teen sawaalon ke baad combined test chalayein.
+4. Notebook se JSON export karein. Import se pehle preview dekhein. Ek waqt par ek tab mein edit karein. Storage warning par progress export karke doosre tab aur disk copy ko check karein.
+
+## Release banana
+
+```sh
+npm audit
+npm audit --omit=dev
+npm run release
+```
+
+Release command lint, formatting, types, Vitest, Vite, packaging tests aur ek alag offline build chalati hai. Iske liye pehle isi machine par npm cache populate hona chahiye. Tests ke build se bytes match hone par hi `releases/` mein versioned archive, uska SHA-256 aur per-file manifest bante hain. Naye chunk ke liye allowlist ki review zaroori hai. Sirf reviewed archive distribute karein. Repository, local inputs aur reports private rakhein.
+
+- [Local rehearsal aur VPS guide](docs/DEPLOY_VPS.md)
+- [Test report](docs/TEST_REPORT.md) aur [performance report](docs/PERFORMANCE.md)
+- [Assets aur licenses](docs/ASSET_LICENSES.md)
+- [Content aur adapter guide](docs/AUTHORING.md)
+
+Phase 4 local readiness tak hai. Real host par kaam ke liye owner ki alag approval chahiye.
