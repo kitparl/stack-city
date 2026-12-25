@@ -15,7 +15,7 @@ mkdir -p /opt/projects
 git clone -b main https://github.com/kitparl/stack-city.git /opt/projects/stack-city
 ```
 
-[deploy/Caddyfile](../deploy/Caddyfile) ka snippet aur `game.bhosdike.tech` block server ke Caddyfile mein ek baar merge karein. Doosri sites aur global options waise hi rehne chahiye. Ismein `root * /opt/projects/stack-city/dist`, `file_server`, security headers, `.wasm` ka `application/wasm` aur dotfiles par 404 hai. Phir validate aur ek baar reload karein.
+[deploy/Caddyfile](../deploy/Caddyfile) ka `game.bhosdike.tech` block server ke Caddyfile mein ek baar add karein. Doosri sites waise hi rehne chahiye. Phir validate aur ek baar reload karein.
 
 ```sh
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile

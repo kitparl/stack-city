@@ -1,32 +1,10 @@
-# Stack City · https://game.bhosdike.tech/
-# Merge this into the server's Caddyfile once, validate, reload once.
-# scripts/deploy.sh replaces dist/ in place, so later deploys need no Caddy reload.
-(stack_city) {
+game.bhosdike.tech {
 	root * /opt/projects/stack-city/dist
+	file_server
 	encode zstd gzip
 	header {
-		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-		X-Content-Type-Options nosniff
-		X-Frame-Options DENY
-		Referrer-Policy no-referrer
-		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-		Cross-Origin-Resource-Policy same-origin
+		Cache-Control "no-cache"
+		X-Content-Type-Options "nosniff"
 		-Server
 	}
-	@entry path / /index.html
-	header @entry Cache-Control "no-cache"
-	@hashed {
-		path /assets/*
-		file
-	}
-	header @hashed Cache-Control "public, max-age=31536000, immutable"
-	@wasm path *.wasm
-	header @wasm Content-Type application/wasm
-	@hidden path */.*
-	respond @hidden 404
-	file_server
-}
-
-game.bhosdike.tech {
-	import stack_city
 }

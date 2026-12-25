@@ -16,11 +16,12 @@ export XDG_CONFIG_HOME="$tmp" XDG_DATA_HOME="$tmp"
 		output stdout\
 		format json\
 	}|' deploy/Caddyfile
-  cat <<'CONFIG'
+  cat <<CONFIG
 http://127.0.0.1:4792 {
 	redir /stack-city /stack-city/ 308
 	handle_path /stack-city/* {
-		import stack_city
+		root * $PWD/dist
+		file_server
 	}
 	handle {
 		respond 404
