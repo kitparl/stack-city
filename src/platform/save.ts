@@ -10,6 +10,10 @@ const MAX_CHARS = 500_000
 
 export const preferencesSchema = z.object({
   locale: z.enum(locales),
+  resume: z
+    .string()
+    .regex(/^[A-Za-z][A-Za-z0-9.-]{0,48}$/)
+    .optional(),
   still: z.boolean(),
   view: z.enum(['3d', 'map']),
   quality: z.enum(['auto', 'low', 'medium', 'high']),
@@ -51,6 +55,7 @@ export const makeSave = (preferences: Preferences, packs: Save['packs']): Save =
 })
 
 export type SaveStore = {
+  validate?: (save: Save) => boolean
   load: () => { save: Save | null; problem: 'damaged' | 'newer' | 'blocked' | null }
   /** False when the browser refused. The game keeps running from memory. */
   write: (save: Save) => boolean

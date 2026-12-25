@@ -27,6 +27,7 @@ const READING = [
 
 export type SaveControls = {
   working: boolean
+  validate?: (save: Save) => boolean
   current: () => Save
   replace: (save: Save) => void
   previous: () => Save | null
@@ -77,7 +78,7 @@ function Words({ copy, session }: { copy: Copy; session: Session }) {
   )
 }
 
-function DataFile({ copy, save }: { copy: Copy; save: SaveControls }) {
+export function DataFile({ copy, save }: { copy: Copy; save: SaveControls }) {
   const t = copy.notebook
   const [incoming, setIncoming] = useState<Parsed | null>(null)
   const [asking, setAsking] = useState(false)
@@ -87,7 +88,7 @@ function DataFile({ copy, save }: { copy: Copy; save: SaveControls }) {
   const download = () => {
     const link = document.createElement('a')
     link.href = URL.createObjectURL(
-      new Blob([JSON.stringify(save.current(), null, 2)], { type: 'application/json' }),
+      new Blob([JSON.stringify(save.current())], { type: 'application/json' }),
     )
     link.download = `stack-city-${new Date().toISOString().slice(0, 10)}.json`
     link.click()
@@ -95,12 +96,20 @@ function DataFile({ copy, save }: { copy: Copy; save: SaveControls }) {
   }
   const read = async (chosen: File | undefined) => {
     if (!chosen) return
+    if (chosen.size > 2000000) {
+      setIncoming({ ok: false, reason: 'damaged' })
+      return
+    }
     const text = await chosen.text().catch(() => '')
     const parsed = parseSave(text)
     // A valid envelope can still carry a TR-01 record this build cannot play.
     const pack = parsed.ok ? parsed.save.packs[PACK] : undefined
     const playable = pack === undefined || recordSchema.safeParse(pack).success
-    setIncoming(playable ? parsed : { ok: false, reason: 'damaged' })
+    setIncoming(
+      playable && (!parsed.ok || !save.validate || save.validate(parsed.save))
+        ? parsed
+        : { ok: false, reason: 'damaged' },
+    )
   }
   const runs = (from: Save) => {
     const record = recordSchema.safeParse(from.packs[PACK])
@@ -149,7 +158,12 @@ function DataFile({ copy, save }: { copy: Copy; save: SaveControls }) {
         {incoming && !incoming.ok && (
           <p className="reason">{incoming.reason === 'newer' ? t.importNewer : t.importBad}</p>
         )}
-        {incoming?.ok && <p>{t.importPreview(when(incoming.save), runs(incoming.save))}</p>}
+        {incoming?.ok && (
+          <p>
+            {t.importPreview(when(incoming.save), runs(incoming.save))}{' '}
+            {Object.keys(incoming.save.packs).join(' · ')}
+          </p>
+        )}
         {asking && <p>{t.resetAsk}</p>}
       </div>
       {incoming?.ok && (

@@ -390,7 +390,8 @@ const en = {
     replace: 'Replace my progress',
     restore: 'Bring back the previous progress',
     reset: 'Start over',
-    resetAsk: 'This clears runs, notes and saved moments. One previous copy is kept.',
+    resetAsk:
+      'This clears all missions, drafts, notes and saved moments. One previous copy is kept.',
     resetYes: 'Yes, start over',
     keepIt: 'Keep my progress',
   },
@@ -770,7 +771,8 @@ const hi: Copy = {
     replace: 'Meri progress badlo',
     restore: 'Pichhli progress wapas lao',
     reset: 'Naye se shuru karo',
-    resetAsk: 'Isse runs, notes aur saved pal hat jaayenge. Pichhli ek copy rakhi jaayegi.',
+    resetAsk:
+      'Isse saare missions, drafts, notes aur saved pal hat jaayenge. Pichhli ek copy rakhi jaayegi.',
     resetYes: 'Haan, naye se shuru karo',
     keepIt: 'Meri progress rehne do',
   },

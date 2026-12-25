@@ -1,4 +1,4 @@
-# TR-01 · Shared contract v1
+# Ticket Rush · Shared contracts
 
 I1 connects the deterministic engine to the bilingual workbench. The static fixture adapter remains available to tests. Only the lead changes this document, the package and lock, tool configuration, shared core, entry and shared tests. See [game rules](GAME_DESIGN.md) and the TR-01 section of the master brief.
 
@@ -27,7 +27,7 @@ Tests use tests/**/*.test.ts or .test.tsx. Vitest defaults to Node. DOM tests us
 
 - npm run check runs lint, format:check, strict typecheck, all tests and the Vite build. npm run test:shared runs only shared tests. npm run build writes ignored dist from src/index.html.
 - Biome treats lint warnings as failures. npm run format writes configured inputs. Workers must scope formatting to their own existing paths, for example `npm run format -- src/engine tests/engine` or `npm run format -- src/ui tests/ui`. Never bulk-format another role's files.
-- src/main.tsx directly imports Workbench and injects runScenario from src/engine/index.ts. The engine and playable UI have no fixture dependency. The UI reads frames and trace events from the injected adapter. Fixture preview tests explicitly pass a sample catalog alongside mockRun to retain sparse playback without probing the simulator at startup.
+- src/main.tsx mounts Campaign. The TR-01 adapter in src/campaign/ticket.tsx injects runScenario from src/engine/index.ts into Workbench. The engine and playable UI have no fixture dependency. The UI reads frames and trace events from the injected adapter. Fixture preview tests explicitly pass a sample catalog alongside mockRun to retain sparse playback without probing the simulator at startup.
 - src/core/tr01/assessment.ts exposes gradeFrame, Checks and Verdict. The UI and scene use the same checks as evaluate in src/engine/evaluate.ts. The engine evaluator also requires a complete engine run. Header metrics, playback and comparisons do not alter the simulation.
 
 ## Exact shared exports
@@ -61,25 +61,25 @@ const finalFrame = preview.frames.at(-1)
 
 - Validate unknown input with isLocale. The IDs are `en` and `hi-Latn` (Roman Hinglish). Localized<T> requires matching catalog shapes. Fixture tests use `previewMessages[locale].notice(fixtures.length)` for a count-aware notice. Other keys match fixture.unavailable and the four design errors below.
 - Workbench starts in English and exposes a language switch in the briefing and toolbar. Its catalog lives under content/ui. Reformat the same observations on language changes. Preserve command history, draft, pin, cursor and budget. Keep identifiers, commands and metrics stable. Preferences are saved, as described below.
-- V1 replaces loadThree with two functions in src/platform/three.ts. supports3D() probes WebGL2. load3D(load) runs a dynamic import only where that probe passes and otherwise resolves to null. src/world/City3D.tsx is the only caller. Three.js and the city sit in one lazy chunk that browsers without WebGL2 never download. The SVG district remains as the Map view and takes over when WebGL2 is missing, the download fails or the context is lost.
+- V1 replaces loadThree with two functions in src/platform/three.ts. supports3D() probes WebGL2. load3D(load) runs a dynamic import only where that probe passes and otherwise resolves to null. The city and campaign report both use this gate. They share the lazy stadium geometry and Three.js. The report renders a still view on state changes, with a CSS fallback. The SVG district remains as the Map view and takes over when WebGL2 is missing, the download fails or the context is lost.
 - mountCity(canvas, events) in src/world/city3d/city.ts returns anchor, update, resize, setQuality, camera and dispose. It receives recorded frames and trace events and never calls the engine. layout, flow, rig and quality are renderer-free and tested in tests/world. Every request cube, lit seat, scoreboard number and warning is read from the shown tick. Trains, autos, boats and water are scenery, and the Display menu says so.
 
-### Future module extension
+### Campaign registration
 
-Keep TR-01 v1 stable. Reuse an existing adapter for a data-only exercise with reviewed fixtures, positive and negative tests and both languages. New inputs outside v1 require a versioned schema. A new mechanic adds a trusted adapter with validation, observations, replay, evaluator, accessible workbench and migrations. Keep persistence and skill IDs independent of the scene. Introduce bounded build-time discovery and lazy imports when a second module is needed. Do not evaluate scripts embedded in content.
+Keep TR-01 v1 stable. Reuse an existing adapter for a data-only exercise with reviewed fixtures, positive and negative tests and both languages. New inputs outside v1 require a versioned schema. A new mechanic adds a trusted adapter with validation, observations, replay, evaluator, accessible workbench and migrations. Keep persistence and skill IDs independent of the scene. Use the bounded Vite globs in src/campaign/ticket.tsx and lazy workbench imports. Do not evaluate scripts embedded in content.
 
-See [architecture](ARCHITECTURE.md) for the content-only and Page hunt extension checks. The current entry imports TR-01 directly. There is no general pack loader yet.
+See [the authoring guide](AUTHORING.md) for tested content and mechanic paths. Mission hashes are #TR-01, #TR-02, #TR-03 and #Report. Missing optional missions have a recoverable route. The registry validates manifest fields, skill IDs, unit support, versions and prerequisite graphs before exposing modules.
 
 ### Saved progress
 
-Workbench takes an optional store besides WorkbenchProps. src/main.tsx passes createSaveStore(). Without a store the game runs from memory, as the fixture tests do.
+Workbench takes an optional store besides WorkbenchProps. src/main.tsx passes campaignStore(catalog), wrapping createSaveStore(). Without a store the game runs from memory, as the fixture tests do.
 
 - The envelope is format stack-city-save, version 1, savedAt, preferences and packs. Each pack validates its own record. Unknown packs are kept as they are. The TR-01 record is recordSchema in src/ui/progress.ts. It holds designs, cursor, pin, evidence, notes and saved moments. Runs are never stored. They are recomputed from designs, so a record with other rules is refused.
 - localStorage key stack-city/save holds the game. /previous keeps the copy replaced by an import or a reset. /damaged keeps a file that could not be read. A file from a newer version is never overwritten.
 - This departs from the IndexedDB plan in [architecture](ARCHITECTURE.md). The record is a few kilobytes and must be written synchronously when the page closes. Reconsider when a pack needs more than about 1 MB. Two open tabs share one save and the last writer wins.
 - Saving happens on pause, finish, edit and page close, never on each tick. Notebook evidence needs an engine observation at the shown tick. Reading, hints and fixtures earn none.
 
-### Input and control semantics
+### TR-01 input and control semantics
 
 RunScenario is synchronous (spec: RunSpec) => RunResult for this small bounded exercise. WorkbenchProps contains runScenario. The adapter accepts a validated design, returns a complete observation for playback and does not schedule wall time. A future asynchronous transport must preserve these semantics. No worker thread protocol is required.
 
@@ -118,3 +118,24 @@ Each Fixture contains fixtureVersion 1, id, commands, expected and run. commands
 Pinned npm versions and integrity hashes are in package-lock.json. Direct packages are MIT except TypeScript (Apache-2.0) and Biome (MIT or Apache-2.0). Compatibility references include [Vite](https://vite.dev/guide/), [Vitest](https://vitest.dev/guide/), [React TypeScript](https://react.dev/learn/typescript), [TypeScript strict](https://www.typescriptlang.org/tsconfig/strict.html), [Zod](https://zod.dev/), [Biome](https://biomejs.dev/reference/configuration/) and [Three.js WebGL](https://threejs.org/docs/pages/WebGL.html). Keep the lockfile lead-owned. jsdom supports local DOM checks. See the [I1 handoff](HANDOFF.md) for browser checks and limitations.
 
 Vite uses src as its root, disables publicDir, restricts development file access and writes dist outside src. Use only public application inputs. No books, extracts, secrets, private notes, credentials, builds or local dependency trees belong in Git or in worker materials. The shared boundary smoke test uses synthetic paths. Deployment and a full release audit remain outside this assignment.
+
+## C1 · Campaign records
+
+The v1 envelope remains readable without preferences.resume. Edits set that optional mission ID. An explicit hash takes precedence. Imports preview the timestamp and pack IDs and require confirmation. The 500,000-character limit applies to the whole save. Known records are validated and migrated before replacement. A damaged record blocks automatic disk writes, while the current session can continue in memory. Exports include drafts, saved solutions and notes. Treat the file as personal data. Two tabs still share one localStorage key.
+
+### TR-02
+
+- `submit(sql, sets, signal)` opens one dedicated worker and one private MessageChannel per attempt. A schema-validated request supplies a bounded list of fixtures. Each fixture gets a new in-memory database. Only the worker imports the pinned @sqlite.org/sqlite-wasm 3.55.0-build1 runtime (Apache-2.0 package, see its LICENSE.md). No OPFS database, network query service, progress API, extensions or learner-defined functions are used.
+- [The authorizer](https://sqlite.org/c3ref/set_authorizer.html) permits SELECT, reads of tickets and notifications and a small function list. Query-only, defensive settings, untrusted schema, zero attachments and NO_VTAB are applied before preparing learner text. [Pointer-based prepare](https://sqlite.org/c3ref/prepare.html) advances by the SQLite parser tail, including comments and multibyte input. Reject multiple executable statements, bind parameters, EXPLAIN and any non-readonly or non-result statement.
+- SQL input ≤8 KiB UTF-8, 16 columns, depth 20, 256 rows and 64 KiB output per dataset. SQLite heap ceiling 32 MiB. The [progress handler](https://sqlite.org/c3ref/progress_handler.html) checks every 100 VM operations with a 100,000-operation budget per fixture. The parent enforces 12 seconds for initialization and 2 seconds for the entire query batch after readiness. Abort, timeout and completion terminate the worker. The SQLite allocation ceiling excludes JS and WASM runtime overhead. Workers share the app origin. This boundary depends on the reviewed binding and trusted local code.
+- Compare ordered integer/text pairs and exact headers across four datasets, including empty output. The separate challenge starts blank and adds a fifth dataset. No match by SQL text. A worked answer after an attempt counts as guided. A saved query, run metadata, note and pinned ticket travel in the SQL record. The report recomputes results. Client-side fixtures and progress are inspectable.
+
+### TR-03
+
+Two reads precede ordered claims. The simulation serializes local commit events and models response loss, pending retries, restart and key reuse. A durable claim stores the seat, confirmation effect and scoped result together. The key is customer, operation and request key. Seat is compared separately. No payments, messages, network calls or external transactions occur.
+
+The verifier checks snapshots for one persistent matching effect, positive delivery, loser denial, replay identity and an unchanged second seat. Five schedules start fresh. The separate challenge combines reversed order, overlap, reply loss, restart and a changed payload. The record stores rules, schedule, cursor, tried policies, passing repairs, pin and notes. Traces are recomputed.
+
+### Debrief
+
+A module provides evidence per skill. The strongest demonstrated level wins across packs. Local review dates are separate and never reduce mastery. The three cause answers and successful rechecks of the queue, SQL and booking repairs light the stadium. Progress is a personal record, with no server attestation.

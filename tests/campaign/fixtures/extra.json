@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "id": "SQL-EXTRA",
+    "subject": "SQL",
+    "engine": "sqlite",
+    "unit": "rows",
+    "unitLabel": { "en": "rows", "hi-Latn": "rows" },
+    "version": 1,
+    "requires": [],
+    "title": { "en": "The east stand", "hi-Latn": "Poorab ki seats" },
+    "skills": [{ "id": "S2", "title": { "en": "No successful send", "hi-Latn": "Koi send nahi" } }]
+  },
+  "content": {
+    "cases": [
+      {
+        "tickets": [[42, "E3", "confirmed"], [18, "E2", "confirmed"], [60, "E7", "pending"]],
+        "notices": [[18, "failed"], [18, "sent"], [42, "failed"]]
+      }
+    ],
+    "transfer": {
+      "tickets": [[7, "X7", "confirmed"], [9, "X9", "cancelled"]],
+      "notices": [[null, "sent"]]
+    }
+  }
+}

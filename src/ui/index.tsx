@@ -1,3 +1,4 @@
+import type { PanelProps } from '../campaign/registry'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { copy as catalog } from '../../content/ui/messages'
 import {
@@ -90,7 +91,12 @@ export function Workbench({
   runScenario,
   samples,
   store,
-}: WorkbenchProps & { samples?: readonly RunSpec[]; store?: SaveStore }) {
+  menu,
+}: WorkbenchProps & {
+  samples?: readonly RunSpec[]
+  store?: SaveStore
+  menu?: PanelProps['menu']
+}) {
   const [opening, setOpening] = useState<Opening>(() => {
     const loaded = store?.load() ?? { save: null, problem: null }
     return openWith(loaded.save, loaded.problem, runScenario, 0)
@@ -106,6 +112,7 @@ export function Workbench({
       key={opening.epoch}
       runScenario={runScenario}
       samples={samples ?? []}
+      menu={menu}
       store={store ?? null}
       opening={opening}
       onRestart={restart}
@@ -120,10 +127,12 @@ function Desk({
   samples,
   store,
   opening,
+  menu,
   onRestart,
 }: WorkbenchProps & {
   samples: readonly RunSpec[]
   store: SaveStore | null
+  menu: PanelProps['menu'] | undefined
   opening: Opening
   onRestart: (save: Save | null) => void
 }) {
@@ -225,7 +234,11 @@ function Desk({
   }, [run, cursor, session.pin])
 
   const snapshot = () =>
-    makeSave(preferences, { ...opening.packs, [PACK]: toRecord(session, journal) })
+    makeSave(
+      { ...preferences, resume: PACK },
+      { ...opening.packs, [PACK]: toRecord(session, journal) },
+    )
+  const picker = menu?.(locale, () => store?.write(snapshot()))
   const latest = useRef(snapshot)
   latest.current = snapshot
 
@@ -378,7 +391,8 @@ function Desk({
             <span aria-hidden="true" className="mark" />
             Stack City
           </p>
-          <h1>{t.title}</h1>
+          <h1 className={picker ? 'sr-only' : undefined}>{t.title}</h1>
+          {picker}
           <div className="top-actions">
             <button
               type="button"
@@ -682,14 +696,21 @@ function Desk({
           onClose={() => setNotebook(false)}
           save={{
             working: saving,
+            validate: (save) => store?.validate?.(save) ?? true,
             current: snapshot,
             replace: (next) => {
-              store?.replace(next)
+              if (store && !store.replace(next)) {
+                setSaving(false)
+                return
+              }
               onRestart(next)
             },
             previous: () => store?.previous() ?? null,
             reset: () => {
-              store?.reset()
+              if (store && !store.reset()) {
+                setSaving(false)
+                return
+              }
               onRestart(null)
             },
           }}
@@ -698,6 +719,7 @@ function Desk({
 
       {briefing && (
         <Briefing
+          picker={picker}
           mix={design.mix}
           copy={t}
           locale={locale}

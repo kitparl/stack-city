@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import type { Copy } from '../../../content/ui/messages'
 import { RULES, type RunSpec } from '../../core/tr01/contract'
 import type { Locale } from '../../platform/locale'
@@ -7,6 +7,7 @@ import { LanguageSwitch } from './LanguageSwitch'
 export function Briefing({
   copy,
   mix,
+  picker,
   locale,
   reduced,
   onLocale,
@@ -15,6 +16,7 @@ export function Briefing({
   onClose,
 }: {
   copy: Copy
+  picker?: ReactNode
   mix: RunSpec['mix']
   locale: Locale
   reduced: boolean
@@ -34,6 +36,7 @@ export function Briefing({
         aria-labelledby="briefing-title"
         onKeyDown={(event) => event.key === 'Escape' && onClose()}
       >
+        {picker}
         <h2 id="briefing-title">{copy.briefing.title}</h2>
         <p className="story">{copy.briefing.story}</p>
         <h3>{copy.briefing.goalHeading}</h3>

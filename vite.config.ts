@@ -7,6 +7,8 @@ export default defineConfig({
   root: path('src'),
   envDir: false,
   publicDir: false,
+  optimizeDeps: { exclude: ['@sqlite.org/sqlite-wasm'] },
+  worker: { format: 'es' },
   server: {
     host: '127.0.0.1',
     fs: {
