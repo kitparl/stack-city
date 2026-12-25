@@ -24,3 +24,4 @@ coverage/
 # Old local release packages and verification evidence
 /releases/
 /reports/
+/test
