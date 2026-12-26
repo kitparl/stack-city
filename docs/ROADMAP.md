@@ -1,6 +1,6 @@
 # Delivery roadmap · Decide one step at a time
 
-**R1 · Phase 4 ka local candidate taiyaar hai.** [Tests](TEST_REPORT.md), [measurements](PERFORMANCE.md) aur [deployment guide](DEPLOYMENT.md) dekhein. Deployment aur Phase 5 alag approval par hain.
+**Phase 5, 6 aur 7 locally ban gaye hain, commit baaki hai.** [Tests](TEST_REPORT.md), [level list](GAME_DESIGN.md#what-is-built) aur [deployment guide](DEPLOYMENT.md) dekhein. Phase 4 deployed hai.
 
 **Historical Step 2 scope.** The review package is [research](RESEARCH.md), [game design](GAME_DESIGN.md), [architecture](ARCHITECTURE.md), this roadmap, the [task board](TASK_BOARD.md) and [lead checkpoint](HANDOFF.md). Worker implementation requires a separate Step 3 assignment.
 
@@ -77,7 +77,9 @@ For each attempt record the scenario, language, view, first prediction, help lev
 
 At every level require the applicable correctness checks. A revealed solution cannot earn independent or transfer status on that same attempt. If the player already passed with the robust DB upgrade, ask them to predict the cheaper counterfactual without invalidating their pass.
 
-## After release · separate requests only
+## After release
+
+Phases 5 to 7 are built, on 26 December 2026. The bullets below are the original scope. Three things differ from it. Delayed transfer is offered as reviews after 1, 3, 7 and 14 days, but no learner has tried it. Combining several subjects happens in the four Festival Finals. Lessons teach with small models, not with a real MongoDB, Kafka or language model.
 
 - **Phase 5** adds one playable LLD, architecture, DSA, MongoDB and Kafka lesson, with prerequisites and negative tests. All eight tracks must have a real exercise.
 - **Phase 6** expands the four lessons per track and cross-track challenges in the game design. Add adjustable sandbox, replayable optional daily incident and interview self-review. Validate delayed transfer.

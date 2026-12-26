@@ -4,6 +4,10 @@
 
 **First playable transfer aur laptop frame-rate targets meet hue.** Throttled startup mein main thread 526 ms tak busy raha. Physical midrange phone ka 30 FPS target pending hai. VPS capacity ke liye real-host measurements chahiye.
 
+## Phase 5 se 7 ke baad
+
+26 December 2026 ka Vite build. Main JS 477.58 kB (152.56 kB gzip), main CSS 36.47 kB (8.79 kB gzip). City levels 12 alag files mein hain, 6 se 15 kB gzip har ek, aur level kholne par hi load hoti hain. Browser timings dobara nahi naape. Neeche ke numbers Phase 4 build ke hain.
+
 ## Measurement ka setup
 
 Apple M1 Pro arm64, 8 CPU cores, 16 GiB RAM, macOS 27.0.1, Chromium 161.0.8219.4, ANGLE Metal GPU, Caddy 2.11.9 aur local HTTP loopback. Har route ke liye alag browser context mein ek cold navigation aur uske baad ek normal reload kiya. TR-01 mein low detail aur 3D preference pehle set ki. Query ke liye NOT EXISTS se 4/4 result ka wait kiya. Measurements reproducible commands ke saath local samples hain. Field percentiles, load test ya India network ka actual result in se establish nahi hota.

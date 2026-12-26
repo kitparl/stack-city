@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest'
 import { copy } from '../../content/ui/messages'
 
 it('mounts the playable entry and traces a real baseline beyond the fixture samples', async () => {
+  window.location.hash = 'TR-01'
   document.body.innerHTML = '<main id="root"></main>'
   await import('../../src/main')
   const button = (selector: string) => {

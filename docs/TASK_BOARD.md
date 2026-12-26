@@ -2,7 +2,7 @@
 
 Only the lead edits this table. Worker progress arrives at integration. It is not synchronized live.
 
-**Owner scope · R1 production readiness, 26 December 2026 IST.** Local release candidate verified on main, uncommitted. No deployment, VPS access or Phase 5.
+**Owner scope · Phases 5, 6 and 7, 26 December 2026.** Built and verified locally on main, uncommitted. No deployment or VPS access.
 
 | Assignment | Owner | Depends on | Actual status | Exit check |
 |---|---|---|---|---|
@@ -15,6 +15,12 @@ Only the lead edits this table. Worker progress arrives at integration. It is no
 | C1 · Campaign and extension proof | Codex lead | V1 and owner scope | Verified and committed on main at 8a5f9f6 | Four SQL datasets plus transfer, five schedules plus transfer, debrief and two extension paths |
 | Q1 · UX review and fixes | Lead · Claude Code | C1 and owner scope | Committed at 37ca958. See the [review](UX_REVIEW.md) | All missions replayed, fixes regression tested, learner assumptions listed |
 | R1 · Release preparation | Lead | C1 and owner scope | Local release 24cd170653d756cd verified | Measured build, exclusion tests, local rollback and runbook only |
+| P5–7 · City, modes and further subjects | Lead · Claude Code | R1 and owner scope | Verified locally on main, uncommitted | 48 levels, three modes, every worked solution replayed in tests and in a browser |
+
+## Phases 5–7 verification
+
+- Run `npm run check`, then open [the city map](http://127.0.0.1:5173/#Map). Results are in the [test report](TEST_REPORT.md).
+- Open: learner sessions, physical phones, a screen reader, and an expert read of the lesson texts.
 
 ## R1 verification
 

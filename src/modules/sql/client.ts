@@ -1,7 +1,11 @@
-import type { Answer, Dataset, Issue } from './data'
+import type { Answer, Dataset, Issue, Source } from './data'
 
 // One port and worker per submission. A late reply cannot complete a newer run.
-export function submit(sql: string, sets: Dataset[], signal: AbortSignal): Promise<Answer> {
+export function submit(
+  sql: string,
+  sets: (Dataset | Source)[],
+  signal: AbortSignal,
+): Promise<Answer> {
   return new Promise((resolve) => {
     let worker: Worker | undefined
     let done = false

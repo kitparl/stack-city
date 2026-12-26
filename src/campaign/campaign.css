@@ -340,6 +340,20 @@
   .campaign .topbar {
     gap: 10px;
   }
+  /* The way back to the map shares the first line with the name. */
+  .campaign .topbar {
+    justify-content: space-between;
+  }
+  .campaign .top-actions {
+    display: contents;
+  }
+  .campaign .map-open {
+    order: -1;
+  }
+  .campaign .brand {
+    order: -2;
+    min-height: 44px;
+  }
   .sc .topbar > .chapter {
     order: 1;
     width: 100%;

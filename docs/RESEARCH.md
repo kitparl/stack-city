@@ -89,6 +89,10 @@ The following are **design hypotheses**. Test with the [playtest plan](ROADMAP.m
 | L4 | Offer a specific hint after a repeated error. Allow dismissal, prerequisite review and a direct challenge. | Assistance interrupts independent attempts or reveals the answer before the learner explains the evidence. |
 | L1, L5 | Ask for a prediction, pin the evidence, then vary the input. Later use a different example without the worked solution. | Immediate fixes succeed while delayed, unaided explanations or new cases fail. Record guided and independent results separately. |
 
+### Sources behind the city levels
+
+The 45 levels added on 26 December 2026 rest on widely known public engineering knowledge and on the register above. The private books were not opened for them, and no book text or page is cited. Each level is a small model with invented numbers. It shows a cause and its effect, not the speed or limits of a real product. Only the SQL levels run the real thing, SQLite. No subject expert has reviewed the lesson texts yet.
+
 ### Sources for later subjects
 
 Additional public checks on 25 December 2026 narrow the scope of future prototypes. No pack, model or live service was evaluated.

@@ -154,7 +154,36 @@ All surfaces use reviewed locale keys with typed placeholders and plural forms. 
 
 Ask a bilingual reviewer to follow each instruction without consulting the other language and check that both lead to the same action. Explain familiar technical terms like queue and retry on first use. Preserve status literals such as `sent`. When a line number is unavailable use a different message. Test both singular and plural announcements. Mark the current language for assistive technology and listen to actual mixed-language output before deciding pronunciation support is adequate.
 
+## What is built
+
+The game opens on a night map of the city. Each district teaches one subject and its windows light up as stars are earned. Nothing is locked. A level gives three stars: build it, keep it working after something changes, explain why it worked. A level solved with the revealed answer counts as guided.
+
+| District | Subject | Levels |
+|---|---|---|
+| Ticket Rush | Queue, SQL and booking missions | TR-01 to TR-03 |
+| Object Yard | Low-level design | LLD-01 to LLD-04 |
+| Pathfinder Streets | Data structures and algorithms | DSA-01 to DSA-04 |
+| Query Library | SQL, on real SQLite | SQL-01, SQL-03, SQL-04 |
+| The Vaults | Database internals | DB-01 to DB-03 |
+| Load Bridge | High-level design | HLD-02 to HLD-04 |
+| Document Depot | MongoDB | MDB-01 to MDB-04 |
+| Echo Harbour | Distributed systems | DST-02 to DST-04 |
+| Event Station | Kafka | KAF-01 to KAF-04 |
+| Blueprint Hill | Architecture | ARC-01 to ARC-04 |
+| Signal Works | Networks, operations, operating systems | NET-01, OPS-01, OS-01 |
+| Model Quarter | Machine learning, retrieval, agents | ML-01, ML-02, RAG-01, RAG-02, AGT-01, AGT-02 |
+| Festival Finals | Several subjects at once | FIN-01 to FIN-04 |
+
+The missing numbers HLD-01, SQL-02 and DST-01 are the three Ticket Rush missions. They teach the same thing first.
+
+Three modes sit beside the city and give no stars. The daily incident is a small puzzle made from the date, the same for everyone, with the last seven days open. The sandbox is a ticket site with nothing to pass. The interview studio checks the learner's numbers and leaves free text to self-review.
+
+Solved levels come back after 1, 3, 7 and 14 days as optional reviews.
+
 ## Curriculum map beyond the campaign
+
+This was the plan. The table above is what exists.
+
 
 Track IDs remain independent of scenery. Each arrow leads to a new short incident with a changed input. No unrelated track blocks another. Campaign, limited mix sandbox and notebook come first. Later optional daily seeds remain replayable. Interview studio asks for requirements, an estimate, design, fault and self-reviewed trade-off separately from executable checks.
 
@@ -173,7 +202,7 @@ Later combinations include Festival flash sale (capacity, claim, SQL and fulfill
 
 ### Future play, with synthetic examples only
 
-These are proposed exercises. The facts behind them and limits of the sources are in [Research](RESEARCH.md). No new activity is available in S0.
+These were the proposals behind the Vaults, Signal Works and Model Quarter. The facts behind them and limits of the sources are in [Research](RESEARCH.md).
 
 | Subject and preparation | Player decision | Success and changed case |
 |---|---|---|

@@ -50,6 +50,8 @@ export type Adapter = {
   units: string[]
   build: (meta: Manifest, content: unknown) => Omit<Module, 'meta'>
 }
+/** Pages of the game itself. No pack may take these names. */
+export const reserved = ['Report', 'Map']
 export type Pack = { meta: unknown; content?: unknown }
 export function register(adapters: Adapter[], packs: Pack[]) {
   const engines = new Map(adapters.map((a) => [a.engine, a]))
@@ -60,7 +62,7 @@ export function register(adapters: Adapter[], packs: Pack[]) {
     if (pack.content !== undefined) z.json().parse(pack.content)
     if (
       modules.has(meta.id) ||
-      meta.id === 'Report' ||
+      reserved.includes(meta.id) ||
       new Set(meta.skills.map((s) => s.id)).size !== meta.skills.length
     )
       throw Error('duplicate id')

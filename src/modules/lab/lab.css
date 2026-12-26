@@ -1,0 +1,600 @@
+/* The level workbench: boards on the left, setup and checks on the right. */
+.lab {
+  --series-0: #3987e5;
+  --series-1: #c98500;
+  --bad: #ffb0ac;
+}
+.lab .mission-grid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.lab .route {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+/* Boards */
+.lab .boards {
+  display: grid;
+  gap: 18px;
+  transition: opacity 0.2s;
+}
+@media (min-width: 640px) {
+  .lab .boards:has(> [data-kind="table"]:nth-of-type(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.lab .boards[data-stale] {
+  opacity: 0.55;
+}
+.lab .board {
+  min-width: 0;
+}
+.lab .board h3 {
+  color: var(--dim);
+  font: 600 14px / 1.4 var(--font-body);
+}
+.lab .board[data-kind="table"] .result-grid {
+  margin: 0;
+  max-height: 340px;
+}
+.lab tr[data-tone="good"] td:first-child b {
+  color: var(--mint);
+}
+.lab tr[data-tone="bad"] td {
+  color: var(--bad);
+}
+.lab tr[data-tone="warn"] td {
+  color: #ffd08a;
+}
+
+.lab .graph {
+  position: relative;
+  min-height: 350px;
+  border-radius: 14px;
+  background:
+    linear-gradient(26.6deg, #22365933 1px, transparent 1px) 0 0 / 44px 22px,
+    linear-gradient(-26.6deg, #22365933 1px, transparent 1px) 0 0 / 44px 22px,
+    #0e1a30;
+}
+.lab .graph > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lab .road,
+.lab .traffic {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+.lab .road {
+  stroke: #37507a;
+  stroke-width: 5;
+}
+.lab .road.dashed {
+  stroke-width: 2;
+  stroke-dasharray: 5 6;
+}
+.lab [data-tone="bad"] > .road {
+  stroke: #8a3f4d;
+}
+.lab .traffic {
+  stroke: var(--cyan);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 22;
+  animation: lab-traffic 1s linear infinite;
+}
+.lab [data-tone="bad"] > .traffic {
+  stroke: var(--coral);
+}
+@keyframes lab-traffic {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+[data-motion="reduced"] .lab .traffic,
+[data-motion="reduced"] .lab .boards {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab .traffic {
+    animation: none;
+  }
+}
+.lab .road-label {
+  position: absolute;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #0e1a30;
+  color: var(--dim);
+  font-size: 12px;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.lab .node {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: 116px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 600 13px / 1.25 var(--font-body);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.lab .node .tower {
+  width: 62px;
+  height: 66px;
+}
+.lab .node-name,
+.lab .node small {
+  padding: 0 5px;
+  background: #0e1a30d9;
+}
+.lab .node-name {
+  border-radius: 5px 5px 0 0;
+}
+.lab .node small {
+  border-radius: 0 0 5px 5px;
+  font-weight: 500;
+}
+.tower-top {
+  fill: #456796;
+}
+.tower-front {
+  fill: #2c456e;
+}
+.tower-side {
+  fill: #203453;
+}
+.tower-lit {
+  fill: #6f88b0;
+}
+.tower[data-tone="bad"] .tower-top {
+  fill: #85465a;
+}
+.lab button.node:hover:not(:disabled) .tower-top {
+  fill: #5f86bf;
+}
+.tower[data-tone="good"] .tower-lit {
+  fill: var(--mint);
+}
+.tower[data-tone="info"] .tower-lit {
+  fill: var(--cyan);
+}
+.tower[data-tone="warn"] .tower-lit {
+  fill: var(--amber);
+}
+.tower[data-tone="bad"] .tower-lit {
+  fill: var(--coral);
+}
+.tower[data-tone="off"] {
+  opacity: 0.45;
+}
+.lab .node[data-tone="bad"] :is(.tick, .value) {
+  color: var(--bad);
+}
+.lab .node[data-tone="good"] .tick {
+  color: var(--mint);
+}
+.lab .node[data-tone="warn"] :is(.tick, .value) {
+  color: #ffd08a;
+}
+
+.lab .tracks {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab .tracks > li {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0e1a30;
+}
+.lab .tracks strong {
+  font-size: 14px;
+}
+.lab .tracks .note {
+  display: block;
+}
+.lab .tracks ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 30px;
+  margin: 6px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+.lab .tracks .cell {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--raised);
+  font: 13px / 1.5 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.lab .tracks [data-tone="good"] {
+  border-color: #2f8f79;
+  background: #133c40;
+}
+.lab .tracks [data-tone="bad"] {
+  border-color: #b4565d;
+  background: #47243a;
+}
+.lab .tracks [data-tone="warn"] {
+  border-color: #a3793a;
+  background: #3d3231;
+}
+.lab .tracks [data-tone="info"] {
+  border-color: #3a87a3;
+  background: #17405a;
+}
+.lab .tracks [data-tone="off"] {
+  border-style: dashed;
+  background: none;
+  color: var(--dim);
+}
+
+.lab .chart svg {
+  display: block;
+  width: 100%;
+  height: 170px;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.lab .chart polyline,
+.lab .chart line {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.lab .axis {
+  stroke: var(--line);
+}
+.lab .chart .limit {
+  stroke: var(--dim);
+  stroke-dasharray: 6 5;
+}
+.lab .cursor {
+  stroke: #ffffff55;
+}
+.lab .chart [data-line="0"] polyline {
+  stroke: var(--series-0);
+}
+.lab .chart [data-line="1"] polyline {
+  stroke: var(--series-1);
+}
+.lab .chart .ahead {
+  opacity: 0.25;
+}
+.lab .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.lab .legend strong {
+  font-variant-numeric: tabular-nums;
+}
+.lab .legend i {
+  display: inline-block;
+  width: 16px;
+  margin-right: 6px;
+  border-top: 3px solid var(--series-0);
+  vertical-align: middle;
+}
+.lab .legend [data-line="1"] i {
+  border-color: var(--series-1);
+}
+.lab .legend [data-line="limit"] i {
+  border-top: 2px dashed var(--dim);
+}
+.lab summary {
+  cursor: pointer;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+/* Long tables scroll under the replay, so the slider never leaves the screen. */
+.lab .playback {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  margin: 14px calc(-1 * clamp(14px, 1.6vw, 22px)) calc(-1 * clamp(14px, 1.6vw, 22px));
+  padding: 10px clamp(14px, 1.6vw, 22px) 14px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 18px 18px;
+  background: var(--panel);
+}
+.lab .says {
+  min-height: 48px;
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.lab .player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lab .player .quiet {
+  min-width: 52px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lab .player input {
+  min-width: 60px;
+}
+
+/* Setup */
+.lab .controls {
+  display: grid;
+  gap: 18px;
+}
+.lab .controls .options {
+  margin: 0;
+}
+.lab .options button {
+  min-height: 0;
+}
+.lab .field legend,
+.lab .dial > label {
+  margin: 0 0 6px;
+  padding: 0;
+  font-weight: 600;
+}
+.lab .dial {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  align-items: baseline;
+}
+.lab .dial output {
+  font: 700 20px / 1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.lab .dial > div {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+.lab .dial button {
+  width: 44px;
+  padding: 0;
+  font-size: 18px;
+}
+.lab .dial > p {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+}
+.lab .switch small {
+  display: block;
+}
+.lab .switch strong {
+  font-weight: 600;
+}
+.lab .sequence,
+.lab .assign {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.lab .sequence li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  counter-increment: step;
+}
+.lab .sequence li::before {
+  content: counter(step);
+  color: var(--dim);
+  font-weight: 700;
+}
+.lab .sequence li > span {
+  flex: 1;
+  min-width: 0;
+  margin-left: 6px;
+}
+.lab .sequence strong,
+.lab .assign strong {
+  font-weight: 600;
+}
+.lab .sequence small,
+.lab .assign small,
+.lab .picks small {
+  display: block;
+  font-weight: 400;
+}
+.lab .sequence button {
+  width: 44px;
+  padding: 0;
+}
+.lab .picks {
+  display: grid;
+  gap: 6px;
+}
+.lab .picks button {
+  text-align: left;
+}
+.lab .assign label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 45%);
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  padding: 4px 0;
+}
+.lab .assign select {
+  margin: 0;
+}
+.lab .assign[data-names="long"] label {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+@media (max-width: 480px) {
+  .lab .assign[data-names="medium"] label {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+.lab .plain {
+  border-color: transparent;
+  background: none;
+  color: var(--dim);
+}
+.lab .actions .wide {
+  flex: 1 1 180px;
+}
+
+/* Checks */
+.lab .checks {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.lab .checks[data-stale] {
+  opacity: 0.55;
+}
+.lab .checks li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.lab .verdict {
+  color: var(--bad);
+  font: 700 17px / 1 var(--font-body);
+  text-align: center;
+}
+.lab .checks [data-pass="true"] .verdict {
+  color: var(--mint);
+}
+.lab .checks small {
+  display: block;
+}
+.lab .due {
+  margin-bottom: 16px;
+}
+
+/* Days and rounds */
+.lab .days,
+.campaign .days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+.campaign .days legend {
+  margin-bottom: 8px;
+  color: var(--dim);
+}
+.campaign .days button small {
+  display: block;
+  font-weight: 400;
+}
+.campaign .days [data-done="true"] small {
+  color: var(--mint);
+}
+.studio .brief {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 30px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.studio .brief > div {
+  flex: 1 1 380px;
+}
+.studio .clock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+}
+.studio [role="timer"] {
+  font: 700 28px / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.studio .next {
+  margin-top: 22px;
+}
+.studio .sum input {
+  width: 9em;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+  background: #0b162b;
+  color: var(--text);
+  font: inherit;
+}
+.studio .sum label > span {
+  display: block;
+  margin: 4px 0;
+}
+.studio .mission-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Only needed where the checks are not beside the board. */
+.lab .to-checks {
+  display: none;
+  width: 100%;
+  margin-bottom: 8px;
+}
+@media (max-width: 1000px) {
+  .lab .to-checks {
+    display: block;
+  }
+  .lab .mission-grid,
+  .studio .mission-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  /* The graph and the replay should share one phone screen. */
+  .lab .graph {
+    min-height: 290px;
+  }
+  .lab .node {
+    max-width: 84px;
+    font-size: 12px;
+  }
+  .lab .node small {
+    font-size: 12px;
+  }
+  .lab .node .tower {
+    width: 46px;
+    height: 49px;
+  }
+  .lab .assign label {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+  }
+}
+
+/* These take focus so reading continues there. They are not controls, so no ring. */
+.lab .story:focus-visible,
+.lab .says:focus-visible,
+.lab [role="status"]:focus-visible {
+  outline: none;
+}

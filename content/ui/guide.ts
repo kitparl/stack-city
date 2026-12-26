@@ -36,7 +36,7 @@ const en: GuideCopy = {
   open: 'How to play',
   title: 'How to play Stack City',
   intro:
-    'It is match day and the stadium’s ticket site is struggling. You are the engineer. Each mission is a real problem that busy booking sites face.',
+    'Stack City runs on software, and tonight half of it is broken. You are the engineer. Each of the 48 levels is a real problem that busy sites face, and every repair switches on lights in the city.',
   contents: 'Guide sections',
   close: 'Close',
   start: 'Start playing',
@@ -44,7 +44,7 @@ const en: GuideCopy = {
   headings: {
     about: 'What is Stack City?',
     loop: 'How every mission works',
-    missions: 'The missions',
+    missions: 'Districts and extras',
     controls: 'Buttons and keys',
     save: 'Your progress is saved',
   },
@@ -59,7 +59,8 @@ const en: GuideCopy = {
     'Look before you change anything. Follow one request, open a table or step through events.',
     'Make one change, then run the test.',
     'Compare it with your last run. If you are stuck, hints open one at a time.',
-    'When you pass, a Next button takes you to the following mission.',
+    'In the city levels one star is for the repair, one for holding when things change, and one for the right reason.',
+    'When you pass, a Next button takes you to the following level. Nothing is locked, so you can also pick any level on the city map.',
   ],
   missions: [
     {
@@ -78,11 +79,35 @@ const en: GuideCopy = {
       name: 'Campaign debrief',
       text: 'Answer three questions about what you found, then run the combined test. Pass it to light up the stadium.',
     },
+    {
+      name: 'The city districts',
+      text: '41 levels on object design, algorithms, SQL, databases, high-level design, MongoDB, distributed systems, Kafka, architecture, networks and AI. A level takes a few minutes. Choose a district on the map to see what is in it.',
+    },
+    {
+      name: 'Festival Finals',
+      text: 'Four big nights that mix everything: a flash sale, a late train, a refund weekend and a second city. Best played last.',
+    },
+    {
+      name: 'Daily incident',
+      text: 'One small new problem every day, the same for everyone. The last seven days stay open, so missing a day costs nothing.',
+    },
+    {
+      name: 'Sandbox and Interview studio',
+      text: 'In the sandbox you run your own ticket site with no goal. The studio is practice for system design interviews: it checks your numbers, and you review your own words against a list.',
+    },
   ],
   controls: [
     {
-      name: 'Mission list',
-      text: 'At the top left. Jump to any mission or the debrief. Your work in each one is kept.',
+      name: 'City map',
+      text: 'Shows all districts, your stars, the next level and anything worth repeating.',
+    },
+    {
+      name: 'Level list',
+      text: 'At the top left. Jump to any level or the debrief. Your work in each one is kept.',
+    },
+    {
+      name: 'Run it and Show me',
+      text: 'Run it tests your setup. Show me jumps to the moment where a check failed. Drag the slider or a chart to look at any other moment.',
     },
     { name: 'Briefing', text: 'In TR-01. Shows the story and goal again.' },
     {
@@ -101,9 +126,9 @@ const en: GuideCopy = {
   ],
   save: [
     'The game saves by itself after every change, in this browser on this device. The badge at the top shows it.',
-    'Open the site again and you continue where you stopped.',
+    'Open the site again and the Continue button on the city map takes you to where you stopped.',
     'Another browser, another phone, a private window or clearing site data will not have your progress.',
-    'To keep a copy or move to another device, download your save file. Load it from the Notebook in TR-01, or from “Your progress file” at the bottom of TR-02, TR-03 and the debrief.',
+    'To keep a copy or move to another device, download your save file. Load it from the Notebook in TR-01, or from “Your progress file” at the bottom of any other page.',
     'The file contains your SQL and notes. Keep it private.',
   ],
   download: 'Download save file',
@@ -121,7 +146,7 @@ const hi: GuideCopy = {
   open: 'Kaise khelein',
   title: 'Stack City kaise khelein',
   intro:
-    'Aaj match day hai aur stadium ki ticket site atak rahi hai. Engineer tum ho. Har mission ek asli problem hai jo badi booking sites ke saath hoti hai.',
+    'Stack City software par chalti hai, aur aaj raat aadha sheher kharab hai. Engineer tum ho. 48 levels mein se har ek asli problem hai jo badi sites ke saath hoti hai, aur har sudhaar sheher ki lights chalu karta hai.',
   contents: 'Guide ke hisse',
   close: 'Band karo',
   start: 'Khelna shuru karo',
@@ -129,7 +154,7 @@ const hi: GuideCopy = {
   headings: {
     about: 'Stack City kya hai?',
     loop: 'Har mission kaise chalta hai',
-    missions: 'Missions',
+    missions: 'Ilaake aur extras',
     controls: 'Buttons aur keys',
     save: 'Tumhari progress save hoti hai',
   },
@@ -144,7 +169,8 @@ const hi: GuideCopy = {
     'Kuch badalne se pehle dekho. Ek request follow karo, table kholo ya events step karo.',
     'Ek badlav karo, phir test chalao.',
     'Pichle run se compare karo. Atak gaye toh hints ek-ek karke khulte hain.',
-    'Pass hote hi Aage button agle mission par le jaata hai.',
+    'City levels mein ek star sudhaar ka, ek haalat badalne par tikne ka, aur ek sahi wajah ka.',
+    'Pass hote hi Aage button agle level par le jaata hai. Kuch locked nahi hai, city map se koi bhi level chuno.',
   ],
   missions: [
     {
@@ -163,11 +189,35 @@ const hi: GuideCopy = {
       name: 'Campaign ka nateeja',
       text: 'Jo samjha uske teen sawaalon ke jawab do, phir combined test chalao. Pass karoge toh stadium roshan ho jaayega.',
     },
+    {
+      name: 'Sheher ke ilaake',
+      text: 'Object design, algorithms, SQL, databases, high-level design, MongoDB, distributed systems, Kafka, architecture, networks aur AI par 41 levels. Ek level kuch minute ka hai. Map par ilaaka chuno aur dekho usme kya hai.',
+    },
+    {
+      name: 'Festival Finals',
+      text: 'Chaar badi raatein jinmein sab mila hua hai: flash sale, late train, refund weekend aur doosra sheher. Aakhir mein khelna best hai.',
+    },
+    {
+      name: 'Aaj ki gadbad',
+      text: 'Har din ek nayi chhoti problem, sabke liye wahi. Pichle saat din khule rehte hain, toh ek din chhootne se kuch nahi jaata.',
+    },
+    {
+      name: 'Sandbox aur Interview studio',
+      text: 'Sandbox mein apni ticket site chalao, koi goal nahi. Studio system design interview ki practice hai: numbers game check karta hai, apna likha tum khud ek list se compare karte ho.',
+    },
   ],
   controls: [
     {
-      name: 'Mission list',
-      text: 'Upar left mein. Kisi bhi mission ya nateeje par jao. Har mission ka kaam rehta hai.',
+      name: 'City map',
+      text: 'Saare ilaake, tumhare stars, agla level aur dohrane layak levels dikhata hai.',
+    },
+    {
+      name: 'Level list',
+      text: 'Upar left mein. Kisi bhi level ya nateeje par jao. Har level ka kaam rehta hai.',
+    },
+    {
+      name: 'Test chalao aur Dikhao',
+      text: 'Test chalao tumhara setup check karta hai. Dikhao us pal par le jaata hai jahan check fail hua. Slider ya chart kheench kar koi bhi pal dekho.',
     },
     { name: 'Mission samjho', text: 'TR-01 mein. Kahani aur goal dobara dikhata hai.' },
     {
@@ -186,9 +236,9 @@ const hi: GuideCopy = {
   ],
   save: [
     'Har badlav ke baad game khud save karta hai, isi browser aur isi device par. Upar wala badge yahi dikhata hai.',
-    'Site dobara kholo, wahin se shuru karo jahan ruke the.',
+    'Site dobara kholo aur city map par Jaari rakho dabao, wahin pahunchoge jahan ruke the.',
     'Doosre browser, doosre phone, private window ya site data clear karne par progress nahi milegi.',
-    'Copy rakhni ho ya doosre device par le jaani ho, toh save file download karo. Use TR-01 ki Notebook se, ya TR-02, TR-03 aur nateeje ke neeche “Tumhari progress file” se load karo.',
+    'Copy rakhni ho ya doosre device par le jaani ho, toh save file download karo. Use TR-01 ki Notebook se, ya baaki har page ke neeche “Tumhari progress file” se load karo.',
     'File mein tumhari SQL aur notes hain. Ise private rakho.',
   ],
   download: 'Save file download karo',

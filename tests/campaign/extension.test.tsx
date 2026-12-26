@@ -16,7 +16,7 @@ it('installs a lazy ninth subject, grades both paths, switches locales and prese
   const load = vi.fn(loadList)
   const all = register([...adapters, pagesAdapter(load)], [...ticketPacks, pages])
   expect(load).not.toHaveBeenCalled()
-  expect([...catalog.keys()]).toEqual(['TR-01', 'TR-02', 'TR-03'])
+  expect(catalog.has('DB-09')).toBe(false)
   const root = createRoot(document.body.appendChild(document.createElement('div')))
   const store = campaignStore(all)
   const render = async (registry: typeof all, profile: typeof store, key: string) =>

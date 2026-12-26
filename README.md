@@ -1,4 +1,6 @@
-# Stack City · Ticket Rush
+# Stack City
+
+System design ka browser game. 13 districts, 48 levels, English aur Hinglish. Har level mein teen kaam hain: banao, todo, samjhao.
 
 Game, 3D rendering, SQL aur booking simulation browser mein chalte hain. Progress isi browser ke localStorage mein rehti hai. Notebook se JSON export kar sakte hain. File mein SQL aur personal notes bhi hain, isliye ise private rakhein.
 
@@ -11,11 +13,15 @@ npm ci --ignore-scripts --no-fund --no-audit --engine-strict
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-[Gate 4](http://127.0.0.1:5173/#TR-01), [Missing confirmations](http://127.0.0.1:5173/#TR-02), [Last seat](http://127.0.0.1:5173/#TR-03) aur [debrief](http://127.0.0.1:5173/#Report) mission picker se bhi khulte hain. WebGL na ho toh map aur flat controls available hain.
+Game [city map](http://127.0.0.1:5173/#Map) par khulta hai. [Gate 4](http://127.0.0.1:5173/#TR-01), [Missing confirmations](http://127.0.0.1:5173/#TR-02), [Last seat](http://127.0.0.1:5173/#TR-03) aur [debrief](http://127.0.0.1:5173/#Report) mission picker se bhi khulte hain. WebGL na ho toh map aur flat controls available hain.
 
 ## Kaise khelein
 
 Pehli baar site kholne par **How to play** guide khud khulta hai. Baad mein top bar ke **How to play** button se kabhi bhi kholein. Upar English ya Hinglish select karein. Language badalne par current step aur SQL draft rehte hain. Keyboard se Tab aur Shift+Tab se move karein, Enter se select karein aur Escape se placement band karein.
+
+City map par koi bhi district kholein, kuch locked nahi hai. **Continue** agla level kholta hai. Har level 3 stars deta hai aur stars se district ki lights jalti hain. Map ke neeche **Daily incident**, **Sandbox** aur **Interview studio** hain.
+
+Shuru Ticket Rush ke teen missions se karein.
 
 1. TR-01 mein line ko step ya play karein. Cache lagakar Run test karein aur mix badal kar phir dekhein. Database capacity badhane se pehle budget check karein. Timeline se pehla jam dobara dekhein.
 2. TR-02 mein tickets aur notifications ka schema kholein. Confirmed tickets ki ID aur seat nikaalein jinki sent notification nahi hai. Ctrl+Enter ya Run query se check karein. Seat select karke result samjhein, phir naya challenge karein.

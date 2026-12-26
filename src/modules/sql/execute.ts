@@ -1,5 +1,5 @@
 import type { Sqlite3Static } from '@sqlite.org/sqlite-wasm'
-import { type Answer, type Dataset, type Issue, requestSchema, type Table } from './data'
+import { type Answer, type Issue, requestSchema, type Source, type Table, toSource } from './data'
 
 const utf8 = new TextEncoder()
 const functions = new Set([
@@ -22,6 +22,10 @@ const functions = new Set([
   'like',
   'glob',
   'row_number',
+  'rank',
+  'dense_rank',
+  'lag',
+  'lead',
 ])
 class Rejected extends Error {
   constructor(readonly issue: Issue) {
@@ -29,16 +33,16 @@ class Rejected extends Error {
   }
 }
 
-function query(api: Sqlite3Static, sql: string, data: Dataset): Table {
+function query(api: Sqlite3Static, sql: string, source: Source): Table {
   const { capi: c, wasm: w } = api
   const db = new api.oo1.DB(':memory:')
   try {
-    db.exec(`PRAGMA temp_store=MEMORY; PRAGMA hard_heap_limit=33554432;
- CREATE TABLE tickets(id INTEGER PRIMARY KEY,seat TEXT NOT NULL,status TEXT NOT NULL);
- CREATE TABLE notifications(id INTEGER PRIMARY KEY,ticket_id INTEGER,result TEXT);`)
-    for (const t of data.tickets) db.exec({ sql: 'INSERT INTO tickets VALUES(?,?,?)', bind: t })
-    for (const n of data.notices)
-      db.exec({ sql: 'INSERT INTO notifications(ticket_id,result) VALUES(?,?)', bind: n })
+    db.exec('PRAGMA temp_store=MEMORY; PRAGMA hard_heap_limit=33554432;')
+    for (const { name, columns, rows } of source.tables) {
+      db.exec(`CREATE TABLE ${name}(${columns.map((c) => `${c.name} ${c.type}`).join(',')});`)
+      const insert = `INSERT INTO ${name} VALUES(${columns.map(() => '?').join(',')})`
+      for (const row of rows) db.exec({ sql: insert, bind: row })
+    }
     db.exec('PRAGMA query_only=ON')
     for (const [op, on] of [
       [c.SQLITE_DBCONFIG_DEFENSIVE, 1],
@@ -59,13 +63,14 @@ function query(api: Sqlite3Static, sql: string, data: Dataset): Table {
       [c.SQLITE_LIMIT_VDBE_OP, 10000],
     ] as const)
       c.sqlite3_limit(db, op, n)
+    const readable = new Set(source.tables.map((t) => t.name))
     let denied = false
     const rc = c.sqlite3_set_authorizer(
       db,
       (_, action, table, column) => {
         if (
           action === c.SQLITE_SELECT ||
-          (action === c.SQLITE_READ && (table === 'tickets' || table === 'notifications')) ||
+          (action === c.SQLITE_READ && table && readable.has(table)) ||
           (action === c.SQLITE_FUNCTION && column && functions.has(column.toLowerCase()))
         )
           return c.SQLITE_OK
@@ -175,7 +180,9 @@ export function execute(api: Sqlite3Static, input: unknown): Answer {
     return {
       ok: true,
       version: api.capi.sqlite3_libversion(),
-      tables: req.data.sets.map((data) => query(api, req.data.sql, data)),
+      tables: req.data.sets.map((data) =>
+        query(api, req.data.sql, 'tables' in data ? data : toSource(data)),
+      ),
     }
   } catch (e) {
     return { ok: false, error: e instanceof Rejected ? e.issue : { code: 'unavailable' } }

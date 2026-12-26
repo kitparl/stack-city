@@ -1,5 +1,5 @@
 import { Review } from './Review'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { z } from 'zod'
 import type { Save } from '../platform/save'
 import { load3D } from '../platform/three'
@@ -13,6 +13,8 @@ export const reportSchema = z.strictObject({
   reviews: z.record(z.string().max(50), z.iso.datetime()).default({}),
 })
 const chapters = ['TR-01', 'TR-02', 'TR-03']
+/** The right choice of each question below, in order. */
+export const rightAnswers = [1, 2, 0] as const
 function Arena({ lit }: { lit: boolean }) {
   const [fallback, setFallback] = useState(false)
   const ref = useRef<HTMLCanvasElement>(null)
@@ -60,13 +62,18 @@ function Arena({ lit }: { lit: boolean }) {
 export function Report({
   registry,
   save,
+  extra,
   go,
   update,
+  onward,
 }: {
   registry: Registry
+  /** Installed packs outside every district. They are listed after the three missions. */
+  extra: string[]
   save: Save
   go: (id: string) => void
   update: (data: unknown) => void
+  onward: () => ReactNode
 }) {
   const locale = save.preferences.locale
   const t = (en: string, hi: string) => (locale === 'en' ? en : hi)
@@ -87,14 +94,15 @@ export function Report({
   const task = useRef<AbortController | null>(null)
   useEffect(() => () => task.current?.abort(), [])
   const index = (key: string) => levels.indexOf(skills.get(key)?.level ?? 'unseen')
-  const weakest = [...registry.values()]
+  const listed = [...registry.values()].filter((m) => [...chapters, ...extra].includes(m.meta.id))
+  const weakest = listed
     .flatMap((m) => m.meta.skills.map((s) => ({ skill: s, mission: m.meta.id })))
     .sort((a, b) => index(a.skill.id) - index(b.skill.id))[0]
   // Each choice carries its own reason, so a wrong pick teaches as much as the right one.
   const prompts = [
     {
       ask: t('Which repair kept up with the surge?', 'Bheed mein kaunsa sudhaar tik paaya?'),
-      right: 1,
+      right: rightAnswers[0],
       options: [
         [
           t('More API servers', 'Zyada API servers'),
@@ -124,7 +132,7 @@ export function Report({
         'Which confirmed tickets still need a pass?',
         'Kaunsi confirmed tickets ko pass chahiye?',
       ),
-      right: 2,
+      right: rightAnswers[1],
       options: [
         [
           t('Any with a failed try', 'Jinka koi try fail hua'),
@@ -154,7 +162,7 @@ export function Report({
         'What keeps a repeat safe after a restart?',
         'Restart ke baad retry ko kya safe rakhta hai?',
       ),
-      right: 0,
+      right: rightAnswers[2],
       options: [
         [
           t(
@@ -264,6 +272,7 @@ export function Report({
                 {weakest.skill.title[locale]} →
               </button>
             )}
+            {report.completed && onward()}
             {todo.length === 0 && (
               <button
                 type="button"
@@ -293,7 +302,7 @@ export function Report({
         <Arena lit={report.completed} />
       </section>
       <div className="report-grid">
-        {[...registry.values()].map((m) => {
+        {listed.map((m) => {
           const id = m.meta.id
           const i = chapters.indexOf(id)
           const q = prompts[i]

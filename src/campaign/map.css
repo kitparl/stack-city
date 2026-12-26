@@ -1,0 +1,258 @@
+/* The city at night. Windows are the score: each star switches some on. */
+.home .welcome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 40px;
+  align-items: center;
+  justify-content: space-between;
+}
+.home .welcome > div {
+  flex: 1 1 420px;
+}
+.home .welcome p {
+  max-width: 66ch;
+  margin: 8px 0 0;
+  color: #dbe6f8;
+  font-size: 17px;
+}
+.home .go {
+  display: grid;
+  min-width: 230px;
+  padding: 12px 22px;
+  font-size: 18px;
+  text-align: left;
+}
+.home .go small {
+  color: var(--on-mint);
+  font-weight: 500;
+}
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(290px, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin: 14px 0 22px;
+}
+.atlas-map {
+  position: relative;
+}
+.atlas-map > svg {
+  display: block;
+  width: 100%;
+}
+.atlas-map .canal {
+  /* The outline closes the gaps where roads would be. */
+  fill: #10284a;
+  stroke: #10284a;
+  stroke-width: 16;
+  stroke-linejoin: round;
+}
+.atlas-map .plot {
+  fill: #172846;
+  stroke: #2a4168;
+  stroke-width: 1.5;
+}
+.atlas-map [data-done="true"] .plot {
+  fill: #1c3a50;
+}
+.atlas-map [data-chosen="true"] .plot {
+  stroke: var(--mint);
+  stroke-width: 3;
+}
+.atlas-map .roof {
+  fill: #3f5f8e;
+}
+.atlas-map .wall-front {
+  fill: #2b4368;
+}
+.atlas-map .wall-side {
+  fill: #20334f;
+}
+.atlas-map .pane {
+  fill: #1a2b48;
+}
+.atlas-map .pane.lit {
+  fill: #ffd27d;
+}
+.atlas-map .bowl {
+  fill: #2b4368;
+}
+.atlas-map .stand {
+  fill: #3f5f8e;
+}
+.atlas-map .pitch {
+  fill: #245a55;
+}
+.atlas-map .arena-shape circle,
+.atlas-map .cabin {
+  fill: #1a2b48;
+}
+.atlas-map .arena-shape circle[data-lit="true"],
+.atlas-map .cabin[data-lit="true"] {
+  fill: #ffd27d;
+}
+.atlas-map .wheel line,
+.atlas-map .rim,
+.atlas-map .legs {
+  fill: none;
+  stroke: #55749f;
+  stroke-width: 2;
+}
+.atlas-map .legs {
+  stroke-width: 4;
+}
+.atlas-map > ul {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.atlas-map > ul li {
+  position: absolute;
+  transform: translate(-50%, -100%);
+}
+/* The button covers the buildings above its label, so the whole block can be pressed. */
+.atlas-map > ul button {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  width: 150px;
+  height: 92px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  font-size: 13px;
+}
+.atlas-map > ul .place,
+.atlas-map > ul .tally {
+  padding: 0 7px;
+  background: #0b1426e0;
+}
+.atlas-map > ul .place {
+  border-radius: 6px 6px 0 0;
+}
+.atlas-map > ul .tally {
+  white-space: nowrap;
+  border-radius: 0 0 6px 6px;
+  color: #ffd27d;
+  font-size: 12px;
+}
+.atlas-map > ul .tally > span {
+  padding: 0;
+  background: none;
+}
+.atlas-map > ul button:hover:not(:disabled) {
+  border-color: transparent;
+}
+.atlas-map > ul button:hover .place,
+.atlas-map > ul button[aria-pressed="true"] .place {
+  color: var(--mint);
+}
+
+.district ol {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.level-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+}
+.level-row b {
+  color: var(--dim);
+  text-align: center;
+}
+.level-row .hint {
+  display: block;
+  color: var(--mint);
+  font-weight: 500;
+}
+.level-row[data-next="true"] {
+  border-color: var(--mint);
+}
+.stars i {
+  color: #4a6288;
+  font-style: normal;
+  letter-spacing: 1px;
+}
+.stars i[data-on="true"] {
+  color: #ffd27d;
+}
+.due-list {
+  margin-bottom: 18px;
+}
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 18px;
+}
+.ways .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ways .open {
+  margin-top: auto;
+}
+.week i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  border: 1px solid var(--control-line);
+  border-radius: 3px;
+}
+.week i[data-on="true"] {
+  border-color: #ffd27d;
+  background: #ffd27d;
+}
+
+@media (max-width: 1100px) {
+  .atlas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* On a phone the names leave the map and become a list under it. */
+@media (max-width: 760px) {
+  .home .go {
+    width: 100%;
+  }
+  .atlas-map > ul {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .atlas-map > ul li {
+    position: static;
+    transform: none;
+  }
+  .atlas-map > ul button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+    height: auto;
+    padding: 6px 10px;
+    border-color: var(--control-line);
+    background: var(--raised);
+    text-align: left;
+  }
+  .atlas-map > ul button span,
+  .atlas-map > ul .tally {
+    padding: 0;
+    background: none;
+  }
+  .atlas-map > ul button[aria-pressed="true"] {
+    border-color: var(--mint);
+  }
+}

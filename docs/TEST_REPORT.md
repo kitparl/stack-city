@@ -1,4 +1,24 @@
-# Stack City · Phase 4 test report
+# Stack City · Test report
+
+## Phase 5, 6 aur 7 · 26 December 2026
+
+Base `a3069fd` aur uncommitted changes. Neeche ka Phase 4 section purani release ka record hai.
+
+| Check | Result |
+|---|---|
+| Vitest | 389/389, 33 files |
+| Biome, TypeScript, Vite build | Pass |
+| Levels, automated | Har level start par unsolved hai. Har worked solution apna case pass karta hai. Dono languages, ajeeb settings aur repeat run checked |
+| Daily incident | Har puzzle ka hal brute force se check hota hai |
+| Playthrough, Chromium | 45 levels, base aur twist, worked solution ke saath. 1280 px English, 390 px English aur Hinglish. Page overflow, kata hua dropdown ya console error nahi |
+| Production build | Chromium, Firefox, WebKit. Map, SQL-03, KAF-02, daily, sandbox, studio, TR-02, TR-03, debrief. Bahar ki koi request nahi |
+
+- Firefox mein page load ke beech turant reload karne par console mein ruka hua download error dikhta hai. Normal raftaar par 27 page changes mein zero errors.
+- MDB-01 ke twist mein phone par do English labels ke box thode paas aate hain. Text padha ja sakta hai.
+- Playthrough worked solutions se hua. Asli learner ne levels nahi khele, isliye difficulty ka andaza confirm nahi hai.
+- Real phone, screen reader aur live server par check nahi hua.
+
+## Phase 4
 
 26 December 2026 IST · main ke commit `37ca958` aur local R1 changes · release `stack-city-24cd170653d756cd`
 

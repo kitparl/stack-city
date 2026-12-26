@@ -126,9 +126,17 @@ export const ticketPacks: Pack[] = [
   },
 ]
 const extra = import.meta.glob<Pack>('./packs/*.json', { eager: true, import: 'default' })
+const listed = import.meta.glob<Pack[]>('../modules/*/catalog.ts', {
+  eager: true,
+  import: 'default',
+})
 const plugins = import.meta.glob<Adapter>('../modules/*/plugin.ts', {
   eager: true,
   import: 'default',
 })
 export const adapters = [queue, sqlAdapter, bookingAdapter, ...Object.values(plugins)]
-export const catalog = register(adapters, [...ticketPacks, ...Object.values(extra)])
+export const catalog = register(adapters, [
+  ...ticketPacks,
+  ...Object.values(listed).flat(),
+  ...Object.values(extra),
+])

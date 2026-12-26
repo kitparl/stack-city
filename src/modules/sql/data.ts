@@ -12,6 +12,54 @@ export const datasetSchema = z
   })
   .refine((d) => new Set(d.tickets.map((t) => t[0])).size === d.tickets.length)
 export type Dataset = z.infer<typeof datasetSchema>
+
+const name = z.string().regex(/^[a-z][a-z_]{0,29}$/)
+/** Any set of small tables. Names are checked because they become part of the schema SQL. */
+export const sourceSchema = z.strictObject({
+  tables: z
+    .array(
+      z
+        .strictObject({
+          name,
+          columns: z
+            .array(
+              z.strictObject({
+                name,
+                type: z.enum(['INTEGER PRIMARY KEY', 'INTEGER', 'TEXT']),
+              }),
+            )
+            .min(1)
+            .max(8),
+          rows: z.array(z.array(z.union([z.int(), z.string().max(60), z.null()]))).max(128),
+        })
+        .refine((t) => t.rows.every((row) => row.length === t.columns.length)),
+    )
+    .min(1)
+    .max(4),
+})
+export type Source = z.infer<typeof sourceSchema>
+export const toSource = (d: Dataset): Source => ({
+  tables: [
+    {
+      name: 'tickets',
+      columns: [
+        { name: 'id', type: 'INTEGER PRIMARY KEY' },
+        { name: 'seat', type: 'TEXT' },
+        { name: 'status', type: 'TEXT' },
+      ],
+      rows: d.tickets,
+    },
+    {
+      name: 'notifications',
+      columns: [
+        { name: 'id', type: 'INTEGER PRIMARY KEY' },
+        { name: 'ticket_id', type: 'INTEGER' },
+        { name: 'result', type: 'TEXT' },
+      ],
+      rows: d.notices.map(([ticket, result], i) => [i + 1, ticket, result]),
+    },
+  ],
+})
 export const exerciseSchema = z.strictObject({
   cases: z.array(datasetSchema).min(1).max(6),
   transfer: datasetSchema,
@@ -106,7 +154,10 @@ export function expected(d: Dataset) {
 }
 export const requestSchema = z.strictObject({
   sql: z.string().max(8192),
-  sets: z.array(datasetSchema).min(1).max(7),
+  sets: z
+    .array(z.union([datasetSchema, sourceSchema]))
+    .min(1)
+    .max(7),
 })
 export const issueCodes = [
   'syntax',
